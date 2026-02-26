@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéCard Hub - Trading Hub 2026</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --pokemon-red: #EE1515;
+            --pokemon-blue: #3B4CCA;
+            --pokemon-yellow: #FFDE00;
+            --pokemon-dark: #2a2a2a;
+            --mega-purple: #8B5CF6;
+            --shiny-gold: #FFD700;
+            --immersive-blue: #00BFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, var(--pokemon-red) 0%, var(--pokemon-blue) 100%) !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--pokemon-yellow) !important;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .page-header {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--pokemon-blue);
+        }
+
+        /* Modern Card Styles */
+        .trade-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .trade-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.3);
+        }
+
+        .trade-card.mega-ex {
+            border-color: var(--mega-purple);
+            background: linear-gradient(135deg, #fff, #f3e8ff);
+        }
+
+        .trade-card.shiny {
+            border-color: var(--shiny-gold);
+            background: linear-gradient(135deg, #fff, #fff7e6);
+            animation: shinyGlow 3s infinite;
+        }
+
+        .trade-card.immersive {
+            border-color: var(--immersive-blue);
+            background: linear-gradient(135deg, #fff, #e6f3ff);
+            position: relative;
+        }
+
+        .trade-card.immersive::before {
+            content: "🎮 IMMERSIVE";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--immersive-blue);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        @keyframes shinyGlow {
+            0% { box-shadow: 0 0 5px var(--shiny-gold); }
+            50% { box-shadow: 0 0 20px var(--shiny-gold); }
+            100% { box-shadow: 0 0 5px var(--shiny-gold); }
+        }
+
+        /* Card Image Container */
+        .card-image-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .card-image-container:hover {
+            transform: scale(1.05);
+        }
+
+        .card-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.3s;
+        }
+
+        .card-image-container:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Rarity Badges */
+        .rarity-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+
+        .badge-mega-ex {
+            background: var(--mega-purple);
+            color: white;
+            box-shadow: 0 2px 10px rgba(139, 92, 246, 0.5);
+        }
+
+        .badge-shiny {
+            background: var(--shiny-gold);
+            color: #333;
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .badge-ex {
+            background: var(--pokemon-blue);
+            color: white;
+        }
+
+        .badge-ace-spec {
+            background: #FF6B35;
+            color: white;
+        }
+
+        /* Card Stats */
+        .card-stats {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 0.85rem;
+        }
+
+        .hp-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .regulation-mark {
+            background: #3498db;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        /* Set Information */
+        .set-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 0.85rem;
+        }
+
+        .set-date {
+            color: #666;
+            font-size: 0.75rem;
+        }
+
+        /* Trade Status */
+        .trade-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .status-open { background: #10B981; color: white; }
+        .status-pending { background: #F59E0B; color: white; }
+        .status-completed { background: #6B7280; color: white; }
+
+        /* Filter Section */
+        .filter-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .modern-filter-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 0 5px 10px 0;
+            border-radius: 25px;
+            background: #f0f0f0;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .modern-filter-badge:hover {
+            background: var(--pokemon-blue);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .modern-filter-badge.active {
+            background: linear-gradient(135deg, var(--pokemon-red), var(--pokemon-blue));
+            color: white;
+        }
+
+        .btn-pokemon {
+            background: linear-gradient(135deg, var(--pokemon-red), var(--pokemon-blue));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-pokemon:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        /* Chat Box */
+        .chat-box {
+            background: white;
+            border-radius: 15px;
+            height: 300px;
+            overflow-y: auto;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+        }
+
+        .chat-message.sent {
+            background: var(--pokemon-blue);
+            color: white;
+            margin-left: auto;
+        }
+
+        .chat-message.received {
+            background: #f0f0f0;
+            margin-right: auto;
+        }
+
+        footer {
+            background: var(--pokemon-dark);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation with AI Search -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">⚡ PokéCard Hub 2026</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <!-- AI Search Bar - Center -->
+            <div class="mx-auto order-0" style="width: 400px;">
+                <div class="search-container position-relative">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" 
+                               class="form-control border-start-0 ps-0" 
+                               id="aiSearchInput"
+                               placeholder="Ask DeepSeek AI about cards, prices, tournaments..." 
+                               autocomplete="off">
+                        <button class="btn btn-warning" type="button" id="aiSearchBtn">
+                            <i class="bi bi-stars"></i> AI Assist
+                        </button>
+                    </div>
+                    
+                    <!-- Search Results Dropdown -->
+                    <div class="search-results" id="searchResults" style="display: none;">
+                        <div class="result-header">
+                            <i class="bi bi-stars text-warning"></i> DeepSeek AI Suggestions
+                        </div>
+                        <div id="searchResultsList">
+                            <!-- Results will be populated here -->
+                        </div>
+                        <div class="result-footer">
+                            <small>Powered by DeepSeek AI • Real-time card data</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/trading-hub">Trading</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/deck-library">Decks</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/learning-center">Learn</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" id="loginBtn">
+                        <span id="userStatus">Login</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-4">🤝 Trading Hub 2026</h1>
+                    <p class="lead">Trade the latest Mega Evolution ex, Shiny Pokémon, and Immersive Cards from 2025-2026 sets!</p>
+                    <div class="mt-3">
+                        <span class="badge bg-primary me-2">New: Mega Evolution ex</span>
+                        <span class="badge bg-warning text-dark me-2">✨ Shiny Prismatic</span>
+                        <span class="badge bg-info">🎮 Immersive Cards</span>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-pokemon" data-bs-toggle="modal" data-bs-target="#newTradeModal">
+                        <i class="bi bi-plus-circle"></i> Post New Trade
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modern Filter Section -->
+        <div class="filter-section">
+            <h5 class="mb-3">🔍 Filter by 2025-2026 Features</h5>
+            <div class="mb-3">
+                <span class="modern-filter-badge active" onclick="filterByType('all')">All Cards</span>
+                <span class="modern-filter-badge" onclick="filterByType('mega-ex')">⭐ Mega Evolution ex</span>
+                <span class="modern-filter-badge" onclick="filterByType('ex')">💫 Pokémon ex</span>
+                <span class="modern-filter-badge" onclick="filterByType('shiny')">✨ Shiny Prismatic</span>
+                <span class="modern-filter-badge" onclick="filterByType('ace-spec')">🎯 ACE SPEC</span>
+                <span class="modern-filter-badge" onclick="filterByType('immersive')">🎮 Immersive</span>
+            </div>
+            <div class="mb-3">
+                <h6 class="d-inline-block me-3">Sets:</h6>
+                <span class="modern-filter-badge" onclick="filterBySet('blackbolt')">Black Bolt</span>
+                <span class="modern-filter-badge" onclick="filterBySet('whiteflare')">White Flare</span>
+                <span class="modern-filter-badge" onclick="filterBySet('phantasmal')">Phantasmal Flames</span>
+                <span class="modern-filter-badge" onclick="filterBySet('ascended')">Ascended Heroes</span>
+                <span class="modern-filter-badge" onclick="filterBySet('paldean')">Paldean Wonders</span>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <label class="form-label">Regulation Mark</label>
+                    <select class="form-select">
+                        <option>All Marks</option>
+                        <option>H (Legal 2025-2026)</option>
+                        <option>I (New 2025)</option>
+                        <option>J (Coming 2026)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Format</label>
+                    <select class="form-select">
+                        <option>Standard (2026)</option>
+                        <option>Expanded</option>
+                        <option>Gym Series</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button class="btn btn-pokemon w-100">Apply Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trading Posts - 2025-2026 Cards -->
+        <div class="row" id="tradePosts">
+            <!-- Mega Charizard Y ex - Mega Evolution ex -->
+            <div class="col-md-6 col-lg-4 mb-4" data-type="mega-ex" data-set="phantasmal">
+                <div class="trade-card mega-ex">
+                    <span class="rarity-badge badge-mega-ex">⭐ MEGA EVOLUTION ex</span>
+                    <div class="card-image-container">
+                        <img src="https://images.pokemontcg.io/swshp/SWSH261.png" alt="Mega Charizard Y ex" 
+                             onerror="this.src='https://via.placeholder.com/300x250/8B5CF6/FFFFFF?text=Mega+Charizard+Y+ex'">
+                    </div>
+                    <div class="card-stats">
+                        <span class="hp-badge">HP 330</span>
+                        <span class="regulation-mark">Reg I</span>
+                    </div>
+                    <h4>Mega Charizard Y ex</h4>
+                    <div class="set-info">
+                        <strong>Mega Evolution—Phantasmal Flames</strong>
+                        <div class="set-date">Released: Nov 14, 2025</div>
+                        <small>#157/165 • Ultra Rare</small>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <span class="text-muted">Ability:</span>
+                            <strong>Crimson Haze</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted">Attack:</span>
+                            <strong>Explosive Fire 250+</strong>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <i class="bi bi-star-fill text-warning"></i> 4.9 (89 ratings)
+                        </div>
+                        <div>
+                            <span class="fw-bold text-primary fs-5">$299.99</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary flex-grow-1" onclick="openChat('MegaCharizard')">
+                            <i class="bi bi-chat"></i> Chat
+                        </button>
+                        <button class="btn btn-pokemon flex-grow-1" onclick="makeOffer('Mega Charizard Y ex')">
+                            Make Offer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shiny Charizard VMAX - Shiny Prismatic -->
+            <div class="col-md-6 col-lg-4 mb-4" data-type="shiny" data-set="ascended">
+                <div class="trade-card shiny">
+                    <span class="rarity-badge badge-shiny">✨ SHINY PRISMATIC</span>
+                    <div class="card-image-container">
+                        <img src="https://images.pokemontcg.io/swsh8/74.png" alt="Shiny Charizard VMAX"
+                             onerror="this.src='https://via.placeholder.com/300x250/FFD700/333333?text=Shiny+Charizard+VMAX'">
+                    </div>
+                    <div class="card-stats">
+                        <span class="hp-badge">HP 330</span>
+                        <span class="regulation-mark">Reg I</span>
+                    </div>
+                    <h4>Shiny Charizard VMAX</h4>
+                    <div class="set-info">
+                        <strong>Mega Evolution—Ascended Heroes</strong>
+                        <div class="set-date">Released: Jan 30, 2026</div>
+                        <small>#201/180 • Secret Rare</small>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <span class="text-muted">Attack:</span>
+                            <strong>G-Max Wildfire 300</strong>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <i class="bi bi-star-fill text-warning"></i> 5.0 (156 ratings)
+                        </div>
+                        <div>
+                            <span class="fw-bold text-primary fs-5">$449.99</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary flex-grow-1" onclick="openChat('ShinyCharizard')">
+                            <i class="bi bi-chat"></i> Chat
+                        </button>
+                        <button class="btn btn-pokemon flex-grow-1" onclick="makeOffer('Shiny Charizard VMAX')">
+                            Make Offer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mega Gengar ex - Mega Evolution ex -->
+            <div class="col-md-6 col-lg-4 mb-4" data-type="mega-ex" data-set="phantasmal">
+                <div class="trade-card mega-ex">
+                    <span class="rarity-badge badge-mega-ex">⭐ MEGA EVOLUTION ex</span>
+                    <div class="card-image-container">
+                        <img src="https://images.pokemontcg.io/xy9/61.png" alt="Mega Gengar ex"
+                             onerror="this.src='https://via.placeholder.com/300x250/8B5CF6/FFFFFF?text=Mega+Gengar+ex'">
+                    </div>
+                    <div class="card-stats">
+                        <span class="hp-badge">HP 310</span>
+                        <span class="regulation-mark">Reg I</span>
+                    </div>
+                    <h4>Mega Gengar ex</h4>
+                    <div class="set-info">
+                        <strong>Mega Evolution—Phantasmal Flames</strong>
+                        <div class="set-date">Released: Nov 14, 2025</div>
+                        <small>#159/165 • Ultra Rare</small>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <span class="text-muted">Ability:</span>
+                            <strong>Shadow Veil</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted">Attack:</span>
+                            <strong>Phantom Gate 200</strong>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <i class="bi bi-star-fill text-warning"></i> 4.8 (67 ratings)
+                        </div>
+                        <div>
+                            <span class="fw-bold text-primary fs-5">$259.99</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary flex-grow-1" onclick="openChat('MegaGengar')">
+                            <i class="bi bi-chat"></i> Chat
+                        </button>
+                        <button class="btn btn-pokemon flex-grow-1" onclick="makeOffer('Mega Gengar ex')">
+                            Make Offer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Immersive Card - Pikachu ex (TCG Pocket Style) -->
+            <div class="col-md-6 col-lg-4 mb-4" data-type="immersive" data-set="paldean">
+                <div class="trade-card immersive">
+                    <div class="card-image-container">
+                        <img src="https://images.pokemontcg.io/sv4/205.png" alt="Pikachu ex Immersive"
+                             onerror="this.src='https://via.placeholder.com/300x250/00BFFF/FFFFFF?text=Pikachu+ex+Immersive'">
+                    </div>
+                    <div class="card-stats">
+                        <span class="hp-badge">HP 280</span>
+                        <span class="regulation-mark">Reg J</span>
+                    </div>
+                    <h4>Pikachu ex (Immersive)</h4>
+                    <div class="set-info">
+                        <strong>Paldean Wonders (TCG Pocket)</strong>
+                        <div class="set-date">Released: Feb 25, 2026</div>
+                        <small>#280/250 • Immersive Rare</small>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <span class="text-muted">Special Feature:</span>
+                            <strong>3D Interactive Art</strong>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <i class="bi bi-star-fill text-warning"></i> 5.0 (234 ratings)
+                        </div>
+                        <div>
+                            <span class="fw-bold text-primary fs-5">$189.99</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary flex-grow-1" onclick="openChat('PikachuImmersive')">
+                            <i class="bi bi-chat"></i> Chat
+                        </button>
+                        <button class="btn btn-pokemon flex-grow-1" onclick="makeOffer('Pikachu ex Immersive')">
+                            Make Offer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACE SPEC Trainer Card -->
+            <div class="col-md-6 col-lg-4 mb-4" data-type="ace-spec" data-set="blackbolt">
+                <div class="trade-card">
+                    <span class="rarity-badge badge-ace-spec">🎯 ACE SPEC</span>
+                    <div class="card-image-container">
+                        <img src="https://images.pokemontcg.io/sv4/215.png" alt="Master Ball ACE SPEC"
+                             onerror="this.src='https://via.placeholder.com/300x250/FF6B35/FFFFFF?text=Master+Ball+ACE+SPEC'">
+                    </div>
+                    <div class="card-stats">
+                        <span class="regulation-mark">Reg H</span>
+                    </div>
+                    <h4>Master Ball ACE SPEC</h4>
+                    <div class="set-info">
+                        <strong>Scarlet & Violet—Black Bolt</strong>
+                        <div class="set-date">Released: July 18, 2025</div>
+                        <small>#215/182 • ACE SPEC Rare</small>
+                    </div>
+                    <div class="mb-3">
+                        <span class="text-muted">Effect:</span>
+                        <strong>Search your deck for any 1 Pokémon, reveal it, and put it into your hand.</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <i class="bi bi-star-fill text-warning"></i> 4.7 (45 ratings)
+                        </div>
+                        <div>
+                            <span class="fw-bold text-primary fs-5">$79.99</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary flex-grow-1" onclick="openChat('MasterBall')">
+                            <i class="bi bi-chat"></i> Chat
+                        </button>
+                        <button class="btn btn-pokemon flex-grow-1" onclick="makeOffer('Master Ball ACE SPEC')">
+                            Make Offer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Miraidon ex - Standard ex -->
+            <div class="col-md-6 col-lg-4 mb-4" data-type="ex" data-set="whiteflare">
+                <div class="trade-card">
+                    <span class="rarity-badge badge-ex">💫 Pokémon ex</span>
+                    <div class="card-image-container">
+                        <img src="https://images.pokemontcg.io/sv1/244.png" alt="Miraidon ex"
+                             onerror="this.src='https://via.placeholder.com/300x250/3B4CCA/FFFFFF?text=Miraidon+ex'">
+                    </div>
+                    <div class="card-stats">
+                        <span class="hp-badge">HP 220</span>
+                        <span class="regulation-mark">Reg I</span>
+                    </div>
+                    <h4>Miraidon ex</h4>
+                    <div class="set-info">
+                        <strong>Scarlet & Violet—White Flare</strong>
+                        <div class="set-date">Released: July 18, 2025</div>
+                        <small>#188/182 • Ultra Rare</small>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <span class="text-muted">Ability:</span>
+                            <strong>Tandem Unit</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted">Attack:</span>
+                            <strong>Photon Blaster 180</strong>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <i class="bi bi-star-fill text-warning"></i> 4.6 (34 ratings)
+                        </div>
+                        <div>
+                            <span class="fw-bold text-primary fs-5">$129.99</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary flex-grow-1" onclick="openChat('Miraidon')">
+                            <i class="bi bi-chat"></i> Chat
+                        </button>
+                        <button class="btn btn-pokemon flex-grow-1" onclick="makeOffer('Miraidon ex')">
+                            Make Offer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="row mt-5">
+            <div class="col-md-8">
+                <h3 class="text-white mb-3">💬 Live Trading Chat</h3>
+                <div class="chat-box" id="chatBox">
+                    <div class="chat-message received">
+                        <strong>MegaCollector:</strong> Looking for Mega Charizard Y ex! Have Shiny Gengar to trade!
+                    </div>
+                    <div class="chat-message received">
+                        <strong>ShinyHunter:</strong> Just pulled the new Immersive Pikachu from Paldean Wonders!
+                    </div>
+                    <div class="chat-message sent">
+                        <strong>You:</strong> Anyone trading ACE SPEC Master Ball?
+                    </div>
+                    <div class="chat-message received">
+                        <strong>TCGPro:</strong> The new Mega Evolution ex cards are amazing for next rotation!
+                    </div>
+                </div>
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" id="chatInput" placeholder="Type your message...">
+                    <button class="btn btn-pokemon" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="trade-card">
+                    <h5>📅 2026 Tournament Schedule</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">📍 Regional: March 15-16 - Standard (Reg H,I)</li>
+                        <li class="mb-2">📍 International: April 20-22 - Standard (Reg H,I,J)</li>
+                        <li class="mb-2">📍 World Championships: August 15-18</li>
+                    </ul>
+                    <hr>
+                    <h5>⚠️ Rotation Alert</h5>
+                    <p class="small">April 2026: Regulation Mark G rotates out. H, I, J remain legal.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Trade Modal -->
+    <div class="modal fade" id="newTradeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Post New Trade - 2026 Cards</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newTradeForm">
+                        <div class="mb-3">
+                            <label class="form-label">Card Type</label>
+                            <select class="form-select">
+                                <option>Mega Evolution ex</option>
+                                <option>Pokémon ex</option>
+                                <option>Shiny Prismatic</option>
+                                <option>ACE SPEC</option>
+                                <option>Immersive Card</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Set</label>
+                            <select class="form-select">
+                                <option>Black Bolt (July 2025)</option>
+                                <option>White Flare (July 2025)</option>
+                                <option>Phantasmal Flames (Nov 2025)</option>
+                                <option>Ascended Heroes (Jan 2026)</option>
+                                <option>Paldean Wonders (Feb 2026)</option>
+                            </select>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Card Name</label>
+                                <input type="text" class="form-control" placeholder="e.g., Mega Charizard Y ex">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Regulation Mark</label>
+                                <select class="form-select">
+                                    <option>H</option>
+                                    <option>I</option>
+                                    <option>J</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" rows="3" placeholder="Card condition, what you're looking for..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-pokemon" onclick="createTrade()">Post Trade</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5 class="text-warning">PokéCard Hub 2026</h5>
+                    <p>Your ultimate destination for modern Pokemon TCG trading.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-white text-decoration-none">Home</a></li>
+                        <li><a href="/trading-hub" class="text-white text-decoration-none">Trading Hub</a></li>
+                        <li><a href="/deck-library" class="text-white text-decoration-none">Deck Library</a></li>
+                        <li><a href="/learning-center" class="text-white text-decoration-none">Learning Center</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>2026 Format</h5>
+                    <p>Legal Marks: H, I, J</p>
+                    <p>Next Rotation: April 2026</p>
+                </div>
+            </div>
+            <hr class="bg-white" />
+            <p class="text-center mb-0">&copy; 2026 PokéCard Hub. Pokémon and all related marks are trademarks of Nintendo/Creatures Inc./GAME FREAK inc.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // User session management
+        let isLoggedIn = false;
+        let userData = {
+            name: 'Ash',
+            membership: 'Gold'
+        };
+
+        function loadUserSession() {
+            const savedUser = localStorage.getItem('pokemonUser');
+            if (savedUser) {
+                try {
+                    const parsed = JSON.parse(savedUser);
+                    isLoggedIn = parsed.isLoggedIn || false;
+                    if (isLoggedIn) {
+                        userData = parsed.userData || userData;
+                        document.getElementById('userStatus').textContent = `${userData.name} (${userData.membership})`;
+                    }
+                } catch (e) {
+                    console.error('Failed to load session', e);
+                }
+            }
+        }
+
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            if (!isLoggedIn) {
+                isLoggedIn = true;
+                document.getElementById('userStatus').textContent = `${userData.name} (${userData.membership})`;
+                localStorage.setItem('pokemonUser', JSON.stringify({ isLoggedIn, userData }));
+                alert('Logged in successfully! Welcome to 2026 Trading Hub!');
+            } else {
+                if (confirm('Log out?')) {
+                    isLoggedIn = false;
+                    document.getElementById('userStatus').textContent = 'Login / Sign Up';
+                    localStorage.removeItem('pokemonUser');
+                }
+            }
+        });
+
+        // Trading functions
+        function openChat(user) {
+            if (!isLoggedIn) {
+                alert('Please log in to chat!');
+                return;
+            }
+            alert(`Opening chat with ${user}...`);
+        }
+
+        function makeOffer(cardName) {
+            if (!isLoggedIn) {
+                alert('Please log in to make offers!');
+                return;
+            }
+            alert(`Making offer for ${cardName}! The seller will respond shortly.`);
+        }
+
+        function sendMessage() {
+            const message = document.getElementById('chatInput').value;
+            if (message.trim()) {
+                const chatBox = document.getElementById('chatBox');
+                chatBox.innerHTML += `<div class="chat-message sent"><strong>You:</strong> ${message}</div>`;
+                document.getElementById('chatInput').value = '';
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        function createTrade() {
+            alert('Trade posted successfully! Your card is now listed in the 2026 Trading Hub.');
+            bootstrap.Modal.getInstance(document.getElementById('newTradeModal')).hide();
+        }
+
+        function filterByType(type) {
+            const cards = document.querySelectorAll('[data-type]');
+            cards.forEach(card => {
+                if (type === 'all' || card.dataset.type === type) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Update active filter badge
+            document.querySelectorAll('.modern-filter-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function filterBySet(set) {
+            const cards = document.querySelectorAll('[data-set]');
+            cards.forEach(card => {
+                if (set === 'all' || card.dataset.set === set) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Enter key sends message
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        loadUserSession();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PokéCard Hub - TCG Marketplace & Tournaments</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --pokemon-red: #EE1515;
+            --pokemon-blue: #3B4CCA;
+            --pokemon-yellow: #FFDE00;
+            --pokemon-dark: #2a2a2a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, var(--pokemon-red) 0%, var(--pokemon-blue) 100%) !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--pokemon-yellow) !important;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+            margin: 0 5px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--pokemon-yellow);
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 80%;
+        }
+
+        /* Search Bar Styles */
+        .search-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-container .input-group {
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .search-container .input-group:focus-within {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(255, 222, 0, 0.4);
+        }
+
+        .search-container .input-group-text {
+            border: none;
+            background: white;
+        }
+
+        .search-container .form-control {
+            border: none;
+            padding: 12px 5px;
+            font-size: 0.95rem;
+        }
+
+        .search-container .form-control:focus {
+            box-shadow: none;
+        }
+
+        .search-container .btn-primary {
+            background: linear-gradient(135deg, var(--pokemon-blue), var(--pokemon-red));
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 0 25px;
+            transition: all 0.3s;
+        }
+
+        .search-container .btn-primary:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, var(--pokemon-red), var(--pokemon-blue));
+        }
+
+        /* Search Results Dropdown */
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 15px;
+            margin-top: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            overflow: hidden;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+            border-bottom: 2px solid var(--pokemon-yellow);
+        }
+
+        .result-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .result-item:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+
+        .result-item .card-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .result-item .card-details {
+            font-size: 0.8rem;
+            color: #666;
+            display: flex;
+            gap: 15px;
+        }
+
+        .result-item .badge-ai {
+            background: linear-gradient(135deg, #FFDE00, #FFB800);
+            color: #333;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 10px;
+        }
+
+        .result-footer {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            color: #666;
+            text-align: center;
+            font-size: 0.8rem;
+            border-top: 1px solid #dee2e6;
+        }
+
+        /* AI Thinking Animation */
+        .ai-thinking {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 20px;
+        }
+
+        .ai-thinking .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--pokemon-blue);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        .ai-thinking .dot:nth-child(2) { animation-delay: 0.2s; }
+        .ai-thinking .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.5); opacity: 1; }
+        }
+
+        /* Category badges in search */
+        .search-category {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .category-card { background: #3B82F6; color: white; }
+        .category-tournament { background: #10B981; color: white; }
+        .category-deck { background: #8B5CF6; color: white; }
+        .category-price { background: #F59E0B; color: white; }
+        .category-page { background: #FF6B35; color: white; }
+
+        /* Hero Section with Floating Pokemon */
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('https://images.unsplash.com/photo-1606503153255-59d7b478ba86?w=1600') center/cover;
+            color: white;
+            padding: 120px 0 140px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Floating Pokemon Container */
+        .floating-pokemon {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-pokemon img {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
+            opacity: 0.7;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        /* Individual Pokemon Positions and Animations */
+        .floating-pokemon img:nth-child(1) { /* Pikachu */
+            top: 15%;
+            left: 10%;
+            width: 80px;
+            height: 80px;
+            animation: float 7s infinite;
+        }
+
+        .floating-pokemon img:nth-child(2) { /* Charizard */
+            top: 60%;
+            left: 5%;
+            width: 100px;
+            height: 100px;
+            animation: float 8s infinite reverse;
+        }
+
+        .floating-pokemon img:nth-child(3) { /* Bulbasaur */
+            top: 30%;
+            right: 12%;
+            width: 70px;
+            height: 70px;
+            animation: float 6.5s infinite 0.5s;
+        }
+
+        .floating-pokemon img:nth-child(4) { /* Squirtle */
+            bottom: 20%;
+            right: 8%;
+            width: 75px;
+            height: 75px;
+            animation: float 7.5s infinite 0.3s;
+        }
+
+        .floating-pokemon img:nth-child(5) { /* Jigglypuff */
+            top: 45%;
+            left: 20%;
+            width: 65px;
+            height: 65px;
+            animation: float 9s infinite 0.2s;
+        }
+
+        .floating-pokemon img:nth-child(6) { /* Meowth */
+            bottom: 35%;
+            right: 20%;
+            width: 70px;
+            height: 70px;
+            animation: float 7s infinite reverse 0.7s;
+        }
+
+        .floating-pokemon img:nth-child(7) { /* Psyduck */
+            top: 70%;
+            left: 25%;
+            width: 68px;
+            height: 68px;
+            animation: float 8.5s infinite 0.1s;
+        }
+
+        .floating-pokemon img:nth-child(8) { /* Snorlax */
+            bottom: 15%;
+            left: 15%;
+            width: 90px;
+            height: 90px;
+            animation: float 10s infinite 0.4s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+        }
+
+        /* Poke Ball Animation */
+        .pokeball-decoration {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle at 30% 30%, white, #f0f0f0);
+            border-radius: 50%;
+            border: 8px solid #333;
+            opacity: 0.1;
+            animation: spin 20s linear infinite;
+        }
+
+        .pokeball-decoration::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: #333;
+            transform: translateY(-50%);
+        }
+
+        .pokeball-decoration::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: #333;
+            border-radius: 50%;
+            border: 4px solid #f0f0f0;
+        }
+
+        .pokeball-1 {
+            top: 10%;
+            right: 5%;
+            position: absolute;
+        }
+
+        .pokeball-2 {
+            bottom: 10%;
+            left: 5%;
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            animation: spin 15s linear infinite reverse;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-section h1 {
+            font-size: 4rem;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+            margin-bottom: 20px;
+            animation: fadeInDown 1s ease, glow 3s infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 3px 3px 6px rgba(0,0,0,0.7), 0 0 10px var(--pokemon-yellow); }
+            50% { text-shadow: 3px 3px 6px rgba(0,0,0,0.7), 0 0 20px var(--pokemon-yellow), 0 0 30px var(--pokemon-red); }
+        }
+
+        .hero-section .lead {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-pokemon {
+            background: linear-gradient(135deg, var(--pokemon-red), var(--pokemon-blue));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn-pokemon::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+            z-index: -1;
+        }
+
+        .btn-pokemon:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-pokemon:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        .btn-outline-light {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+        }
+
+        .membership-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .badge-bronze {
+            background: linear-gradient(135deg, #CD7F32, #B87333);
+            color: white;
+        }
+
+        .badge-silver {
+            background: linear-gradient(135deg, #C0C0C0, #A8A8A8);
+            color: #2a2a2a;
+        }
+
+        .badge-gold {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #2a2a2a;
+        }
+
+        .badge-platinum {
+            background: linear-gradient(135deg, #E5E4E2, #BCC6CC);
+            color: #2a2a2a;
+        }
+
+        .card {
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 3px solid var(--pokemon-yellow);
+            background: white;
+            animation: cardAppear 0.5s ease;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-10px) rotate(1deg);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-rarity {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .rarity-common { background: #9CA3AF; }
+        .rarity-uncommon { background: #10B981; }
+        .rarity-rare { background: #3B82F6; }
+        .rarity-holo { background: linear-gradient(135deg, #9333EA, #EC4899); color: white; animation: holoShimmer 3s infinite; }
+        .rarity-secret { background: linear-gradient(135deg, #FFD700, #FF6B35); color: white; animation: secretShimmer 2s infinite; }
+
+        @keyframes holoShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes secretShimmer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .section-title {
+            color: white;
+            text-align: center;
+            margin: 50px 0 30px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-size: 2.5rem;
+            animation: slideInLeft 0.5s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .tournament-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--pokemon-blue);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .tournament-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border-left-color: var(--pokemon-yellow);
+        }
+
+        .tournament-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status-upcoming { background: #10B981; color: white; animation: blink 2s infinite; }
+        .status-ongoing { background: #F59E0B; color: white; animation: pulse 2s infinite; }
+        .status-completed { background: #6B7280; color: white; }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .membership-tier {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            height: 100%;
+            transition: transform 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .membership-tier:hover {
+            transform: scale(1.05) translateY(-10px);
+            border-color: var(--pokemon-yellow);
+            box-shadow: 0 15px 30px rgba(255, 222, 0, 0.3);
+        }
+
+        .price-tag {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--pokemon-blue);
+            margin: 20px 0;
+        }
+
+        .feature-list {
+            text-align: left;
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s;
+        }
+
+        .feature-list li:hover {
+            transform: translateX(5px);
+            color: var(--pokemon-blue);
+        }
+
+        .feature-list li:before {
+            content: "✓ ";
+            color: #10B981;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        footer {
+            background: var(--pokemon-dark);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shine 10s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .user-dashboard {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            animation: slideInDown 0.5s ease;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 10px;
+            margin: 10px 0;
+            transition: all 0.3s;
+            animation: statPop 0.5s ease;
+        }
+
+        @keyframes statPop {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .stat-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .stat-box h3 {
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .stat-box p {
+            margin: 5px 0 0;
+            font-size: 0.9rem;
+        }
+
+        /* Card animation delays */
+        .col-md-3:nth-child(1) .card { animation-delay: 0.1s; }
+        .col-md-3:nth-child(2) .card { animation-delay: 0.2s; }
+        .col-md-3:nth-child(3) .card { animation-delay: 0.3s; }
+        .col-md-3:nth-child(4) .card { animation-delay: 0.4s; }
+        .col-md-3:nth-child(5) .card { animation-delay: 0.5s; }
+        .col-md-3:nth-child(6) .card { animation-delay: 0.6s; }
+        .col-md-3:nth-child(7) .card { animation-delay: 0.7s; }
+        .col-md-3:nth-child(8) .card { animation-delay: 0.8s; }
+    </style>
+</head>
+<body>
+
+<!-- Navigation with Search Bar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">⚡ PokéCard Hub 2026</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <!-- Search Bar - Center -->
+            <div class="mx-auto order-0" style="width: 400px;">
+                <div class="search-container position-relative">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" 
+                               class="form-control border-start-0 ps-0" 
+                               id="searchInput"
+                               placeholder="Search cards, decks, tournaments..." 
+                               autocomplete="off">
+                        <button class="btn btn-primary" type="button" id="searchBtn">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                    
+                    <!-- Search Results Dropdown -->
+                    <div class="search-results" id="searchResults" style="display: none;">
+                        <div class="result-header">
+                            <i class="bi bi-lightbulb text-warning"></i> Search Suggestions
+                        </div>
+                        <div id="searchResultsList">
+                            <!-- Results will be populated here -->
+                        </div>
+                        <div class="result-footer">
+                            <small>Press Enter to search or click on a result</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/trading-hub">Trading</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/deck-library">Decks</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/learning-center">Learn</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" id="loginBtn">
+                        <span id="userStatus">Login</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section with Floating Pokemon -->
+<header class="hero-section">
+    <!-- Floating Pokemon -->
+    <div class="floating-pokemon">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png" alt="Charizard">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt="Bulbasaur">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt="Squirtle">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png" alt="Jigglypuff">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png" alt="Meowth">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/54.png" alt="Psyduck">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png" alt="Snorlax">
+    </div>
+    
+    <!-- Pokeball decorations -->
+    <div class="pokeball-decoration pokeball-1"></div>
+    <div class="pokeball-decoration pokeball-2"></div>
+    
+    <div class="container hero-content">
+        <h1>Catch 'Em All! ⚡</h1>
+        <p class="lead fs-4">Buy, Sell, Trade Pokemon TCG Cards & Join Epic Tournaments</p>
+        <div class="mt-4">
+            <button class="btn btn-pokemon btn-lg me-3">Browse Cards</button>
+            <button class="btn btn-outline-light btn-lg" onclick="scrollToSection('tournaments')">Join Tournament</button>
+        </div>
+    </div>
+</header>
+
+<!-- User Dashboard (shown when logged in) -->
+<div class="container mt-5" id="userDashboard" style="display: none;">
+    <div class="user-dashboard">
+        <div class="row align-items-center">
+            <div class="col-md-3">
+                <h4>Welcome back, <span id="userName">Trainer</span>!</h4>
+                <span id="userMembershipBadge" class="membership-badge badge-bronze">Bronze Member</span>
+            </div>
+            <div class="col-md-9">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <h3 id="userCards">0</h3>
+                            <p>Cards Owned</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <h3 id="userTournaments">0</h3>
+                            <p>Tournaments Entered</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <h3 id="userWins">0</h3>
+                            <p>Tournament Wins</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <h3 id="userPoints">0</h3>
+                            <p>League Points</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Marketplace Section -->
+<main class="container my-5" id="marketplace">
+    <h2 class="section-title">🎴 Featured Cards</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="btn-group" role="group">
+                <button class="btn btn-light" onclick="filterCards('all')">All Cards</button>
+                <button class="btn btn-light" onclick="filterCards('common')">Common</button>
+                <button class="btn btn-light" onclick="filterCards('uncommon')">Uncommon</button>
+                <button class="btn btn-light" onclick="filterCards('rare')">Rare</button>
+                <button class="btn btn-light" onclick="filterCards('holo')">Holo Rare</button>
+                <button class="btn btn-light" onclick="filterCards('secret')">Secret Rare</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" id="cardContainer">
+        <!-- Charizard Holo -->
+        <div class="col-md-3 mb-4" data-rarity="holo">
+            <div class="card position-relative">
+                <span class="card-rarity rarity-holo">Holo Rare</span>
+                <img src="https://images.pokemontcg.io/base1/4_hires.png" class="card-img-top" alt="Charizard">
+                <div class="card-body">
+                    <h5 class="card-title">Charizard (Holo)</h5>
+                    <p class="text-muted mb-1">Base Set #4/102</p>
+                    <p class="card-text fw-bold fs-5 text-primary">$299.99</p>
+                    <button class="btn btn-pokemon w-100" onclick="addToCart('Charizard')">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blastoise -->
+        <div class="col-md-3 mb-4" data-rarity="rare">
+            <div class="card position-relative">
+                <span class="card-rarity rarity-rare">Rare</span>
+                <img src="https://images.pokemontcg.io/base1/2_hires.png" class="card-img-top" alt="Blastoise">
+                <div class="card-body">
+                    <h5 class="card-title">Blastoise</h5>
+                    <p class="text-muted mb-1">Base Set #2/102</p>
+                    <p class="card-text fw-bold fs-5 text-primary">$89.99</p>
+                    <button class="btn btn-pokemon w-100" onclick="addToCart('Blastoise')">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mewtwo EX (Full Art) -->
+        <div class="col-md-3 mb-4" data-rarity="secret">
+            <div class="card position-relative">
+                <span class="card-rarity rarity-secret">Secret Rare</span>
+                <img src="https://assets.pokemon.com/static-assets/content-assets/cms2/img/cards/web/SV10/SV10_EN_231.png" class="card-img-top" alt="Mewtwo EX">
+                <div class="card-body">
+                    <h5 class="card-title">Mewtwo EX (Full Art)</h5>
+                    <p class="text-muted mb-1">Ancient Origins #98/98</p>
+                    <p class="card-text fw-bold fs-5 text-primary">$649.99</p>
+                    <button class="btn btn-pokemon w-100" onclick="addToCart('Mewtwo EX')">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charmeleon -->
+        <div class="col-md-3 mb-4" data-rarity="uncommon">
+            <div class="card position-relative">
+                <span class="card-rarity rarity-uncommon">Uncommon</span>
+                <img src="https://images.pokemontcg.io/base1/24_hires.png" class="card-img-top" alt="Charmeleon">
+                <div class="card-body">
+                    <h5 class="card-title">Charmeleon</h5>
+                    <p class="text-muted mb-1">Base Set #24/102</p>
+                    <p class="card-text fw-bold fs-5 text-primary">$12.99</p>
+                    <button class="btn btn-pokemon w-100" onclick="addToCart('Charmeleon')">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Venusaur -->
+        <div class="col-md-3 mb-4" data-rarity="holo">
+            <div class="card position-relative">
+                <span class="card-rarity rarity-holo">Holo Rare</span>
+                <img src="https://images.pokemontcg.io/base1/15_hires.png" class="card-img-top" alt="Venusaur">
+                <div class="card-body">
+                    <h5 class="card-title">Venusaur (Holo)</h5>
+                    <p class="text-muted mb-1">Base Set #15/102</p>
+                    <p class="card-text fw-bold fs-5 text-primary">$179.99</p>
+                    <button class="btn btn-pokemon w-100" onclick="addToCart('Venusaur')">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alakazam -->
+        <div class="col-md-3 mb-4" data-rarity="rare">
+            <div class="card position-relative">
+                <span class="card-rarity rarity-rare">Rare</span>
+                <img src="https://images.pokemontcg.io/base1/1_hires.png" class="card-img-top" alt="Alakazam">
+                <div class="card-body">
+                    <h5 class="card-title">Alakazam</h5>
+                    <p class="text-muted mb-1">Base Set #1/102</p>
+                    <p class="card-text fw-bold fs-5 text-primary">$49.99</p>
+                    <button class="btn btn-pokemon w-100" onclick="addToCart('Alakazam')">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pikachu -->
+        <div class="col-md-3 mb-4" data-rarity="common">
+            <div class="card position-relative">
+                <span class="card-rarity rarity-common">Common</span>
+                <img src="https://images.pokemontcg.io/base1/58_hires.png" class="card-img-top" alt="Pikachu">
+                <div class="card-body">
+                    <h5 class="card-title">Pikachu</h5>
+                    <p class="text-muted mb-1">Base Set #58/102</p>
+                    <p class="card-text fw-bold fs-5 text-primary">$8.99</p>
+                    <button class="btn btn-pokemon w-100" onclick="addToCart('Pikachu')">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Raichu -->
+        <div class="col-md-3 mb-4" data-rarity="uncommon">
+            <div class="card position-relative">
+                <span class="card-rarity rarity-uncommon">Uncommon</span>
+                <img src="https://assets.pokemon.com/static-assets/content-assets/cms2/img/cards/web/SV05/SV05_EN_52.png" class="card-img-top" alt="Raichu">
+                <div class="card-body">
+                    <h5 class="card-title">Raichu</h5>
+                    <p class="text-muted mb-1">Base Set #14/102</p>
+                    <p class="card-text fw-bold fs-5 text-primary">$15.99</p>
+                    <button class="btn btn-pokemon w-100" onclick="addToCart('Raichu')">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Tournaments Section -->
+<section class="container my-5" id="tournaments">
+    <h2 class="section-title">🏆 Upcoming Tournaments</h2>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="tournament-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4>Weekly Standard Format Championship</h4>
+                    <span class="tournament-status status-upcoming">Upcoming</span>
+                </div>
+                <p class="text-muted mb-2">📅 February 15, 2026 | ⏰ 2:00 PM EST</p>
+                <p class="mb-3">Standard format tournament with amazing prizes! First place wins a booster box.</p>
+                <div class="row mb-3">
+                    <div class="col-6"><strong>Entry Fee:</strong> $15 (Free for Gold+)</div>
+                    <div class="col-6"><strong>Prize Pool:</strong> $500</div>
+                    <div class="col-6"><strong>Format:</strong> Standard</div>
+                    <div class="col-6"><strong>Players:</strong> 24/32</div>
+                </div>
+                <button class="btn btn-pokemon" onclick="registerTournament('Weekly Standard')">Register Now</button>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="tournament-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4>Monthly Expanded Masters</h4>
+                    <span class="tournament-status status-upcoming">Upcoming</span>
+                </div>
+                <p class="text-muted mb-2">📅 February 22, 2026 | ⏰ 1:00 PM EST</p>
+                <p class="mb-3">Expanded format tournament for experienced players. Top 8 receive exclusive promo cards!</p>
+                <div class="row mb-3">
+                    <div class="col-6"><strong>Entry Fee:</strong> $25 (50% off Gold+)</div>
+                    <div class="col-6"><strong>Prize Pool:</strong> $1,200</div>
+                    <div class="col-6"><strong>Format:</strong> Expanded</div>
+                    <div class="col-6"><strong>Players:</strong> 12/48</div>
+                </div>
+                <button class="btn btn-pokemon" onclick="registerTournament('Monthly Expanded')">Register Now</button>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="tournament-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4>Beginner's League Cup</h4>
+                    <span class="tournament-status status-ongoing">Ongoing</span>
+                </div>
+                <p class="text-muted mb-2">📅 February 10, 2026 | ⏰ 3:00 PM EST</p>
+                <p class="mb-3">Perfect for new players! Friendly competition with tutorial sessions available.</p>
+                <div class="row mb-3">
+                    <div class="col-6"><strong>Entry Fee:</strong> Free</div>
+                    <div class="col-6"><strong>Prize Pool:</strong> Participation Packs</div>
+                    <div class="col-6"><strong>Format:</strong> Standard</div>
+                    <div class="col-6"><strong>Players:</strong> 18/24</div>
+                </div>
+                <button class="btn btn-secondary" disabled>In Progress</button>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="tournament-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4>Championship Series Qualifier</h4>
+                    <span class="tournament-status status-upcoming">Upcoming</span>
+                </div>
+                <p class="text-muted mb-2">📅 March 1, 2026 | ⏰ 10:00 AM EST</p>
+                <p class="mb-3">Qualify for the Regional Championships! Top 4 players earn travel stipends.</p>
+                <div class="row mb-3">
+                    <div class="col-6"><strong>Entry Fee:</strong> $35 (Platinum Free)</div>
+                    <div class="col-6"><strong>Prize Pool:</strong> $2,500</div>
+                    <div class="col-6"><strong>Format:</strong> Standard</div>
+                    <div class="col-6"><strong>Players:</strong> 8/64</div>
+                </div>
+                <button class="btn btn-pokemon" onclick="registerTournament('Championship Qualifier')">Register Now</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Membership Tiers Section -->
+<section class="container my-5" id="membership">
+    <h2 class="section-title">💎 Membership Tiers</h2>
+    
+    <div class="row">
+        <div class="col-md-3 mb-4">
+            <div class="membership-tier">
+                <div class="membership-badge badge-bronze">Bronze</div>
+                <div class="price-tag">Free</div>
+                <ul class="feature-list">
+                    <li>Access to marketplace</li>
+                    <li>Join free tournaments</li>
+                    <li>Community forum access</li>
+                    <li>Monthly newsletter</li>
+                    <li>Basic trading features</li>
+                </ul>
+                <button class="btn btn-outline-secondary mt-3 w-100" onclick="selectMembership('Bronze')">Current Tier</button>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="membership-tier">
+                <div class="membership-badge badge-silver">Silver</div>
+                <div class="price-tag">$9.99<span class="fs-6">/mo</span></div>
+                <ul class="feature-list">
+                    <li>All Bronze benefits</li>
+                    <li>10% off all purchases</li>
+                    <li>2 free tournament entries/mo</li>
+                    <li>Priority customer support</li>
+                    <li>Advanced trading tools</li>
+                    <li>Deck builder access</li>
+                </ul>
+                <button class="btn btn-pokemon mt-3 w-100" onclick="selectMembership('Silver')">Upgrade Now</button>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="membership-tier" style="border-color: var(--pokemon-yellow); box-shadow: 0 0 20px rgba(255, 222, 0, 0.3);">
+                <div class="membership-badge badge-gold">Gold ⭐</div>
+                <span class="badge bg-success">Most Popular</span>
+                <div class="price-tag">$19.99<span class="fs-6">/mo</span></div>
+                <ul class="feature-list">
+                    <li>All Silver benefits</li>
+                    <li>20% off all purchases</li>
+                    <li>Unlimited tournament entries</li>
+                    <li>Exclusive card previews</li>
+                    <li>Monthly booster pack</li>
+                    <li>VIP Discord channel</li>
+                    <li>Early event registration</li>
+                </ul>
+                <button class="btn btn-pokemon mt-3 w-100" onclick="selectMembership('Gold')">Upgrade Now</button>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="membership-tier">
+                <div class="membership-badge badge-platinum">Platinum</div>
+                <div class="price-tag">$49.99<span class="fs-6">/mo</span></div>
+                <ul class="feature-list">
+                    <li>All Gold benefits</li>
+                    <li>30% off all purchases</li>
+                    <li>Free shipping on orders</li>
+                    <li>Personal concierge service</li>
+                    <li>Quarterly graded card</li>
+                    <li>Championship invites</li>
+                    <li>Sponsorship opportunities</li>
+                    <li>Annual exclusive event</li>
+                </ul>
+                <button class="btn btn-pokemon mt-3 w-100" onclick="selectMembership('Platinum')">Upgrade Now</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Community Section -->
+<section class="container my-5" id="community">
+    <h2 class="section-title">👥 Community Features</h2>
+    
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <h3 class="mb-3">💬 Trading Hub</h3>
+                    <p>Connect with other trainers to trade cards, discuss strategies, and build your collection.</p>
+                    <a href="/trading-hub" class="btn btn-pokemon">Visit Trading Hub</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <h3 class="mb-3">📚 Deck Library</h3>
+                    <p>Browse winning deck lists, share your own strategies, and learn from top players.</p>
+                    <a href="/deck-library" class="btn btn-pokemon">Browse Decks</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <h3 class="mb-3">🎓 Learning Center</h3>
+                    <p>New to Pokemon TCG? Access tutorials, rules guides, and training matches.</p>
+                    <a href="/learning-center" class="btn btn-pokemon">Start Learning</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5 class="text-warning">PokéCard Hub</h5>
+                <p>Your ultimate destination for Pokemon TCG trading, tournaments, and community.</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" class="text-white text-decoration-none">About Us</a></li>
+                    <li><a href="#" class="text-white text-decoration-none">Tournament Rules</a></li>
+                    <li><a href="#" class="text-white text-decoration-none">Trading Guidelines</a></li>
+                    <li><a href="#" class="text-white text-decoration-none">FAQs</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5>Connect With Us</h5>
+                <p>Discord | Twitter | Instagram | YouTube</p>
+                <p class="mt-3">📧 support@pokecardhub.com</p>
+            </div>
+        </div>
+        <hr class="bg-white" />
+        <p class="text-center mb-0">&copy; 2026 PokéCard Hub. Pokémon and all related marks are trademarks of Nintendo/Creatures Inc./GAME FREAK inc.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // ============================================
+    // USER SESSION MANAGEMENT
+    // ============================================
+    let cart = [];
+    let isLoggedIn = true; // Auto-login for demo
+    let userData = {
+        name: 'Ash',
+        membership: 'Gold',
+        cards: 47,
+        tournaments: 5,
+        wins: 2,
+        points: 350
+    };
+
+    // Load saved session from localStorage
+    function loadSession() {
+        const savedUser = localStorage.getItem('pokemonUser');
+        if (savedUser) {
+            try {
+                const parsed = JSON.parse(savedUser);
+                isLoggedIn = parsed.isLoggedIn || false;
+                if (isLoggedIn) {
+                    userData = parsed.userData || userData;
+                    document.getElementById('userStatus').textContent = `${userData.name} (${userData.membership})`;
+                    document.getElementById('userDashboard').style.display = 'block';
+                    
+                    const badgeElement = document.getElementById('userMembershipBadge');
+                    badgeElement.className = `membership-badge badge-${userData.membership.toLowerCase()}`;
+                    badgeElement.textContent = `${userData.membership} Member`;
+                    
+                    updateDashboard();
+                }
+            } catch (e) {
+                console.error('Failed to load session', e);
+            }
+        }
+    }
+
+    function saveSession() {
+        localStorage.setItem('pokemonUser', JSON.stringify({
+            isLoggedIn: isLoggedIn,
+            userData: userData
+        }));
+    }
+
+    // ============================================
+    // SEARCH FUNCTIONALITY
+    // ============================================
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchResults = document.getElementById('searchResults');
+    const searchResultsList = document.getElementById('searchResultsList');
+
+    // Search Database
+    const searchDatabase = [
+        // Cards
+        { name: 'Charizard (Base Set)', type: 'card', page: '/', category: 'card', price: '$299.99', description: 'Holo Rare • Base Set #4/102' },
+        { name: 'Blastoise (Base Set)', type: 'card', page: '/', category: 'card', price: '$89.99', description: 'Rare • Base Set #2/102' },
+        { name: 'Venusaur (Base Set)', type: 'card', page: '/', category: 'card', price: '$179.99', description: 'Holo Rare • Base Set #15/102' },
+        { name: 'Mewtwo EX (Full Art)', type: 'card', page: '/', category: 'card', price: '$649.99', description: 'Secret Rare • Ancient Origins' },
+        { name: 'Pikachu', type: 'card', page: '/', category: 'card', price: '$8.99', description: 'Common • Base Set #58/102' },
+        { name: 'Mega Charizard Y ex', type: 'card', page: '/', category: 'card', price: '$299.99', description: 'Mega Evolution ex • Phantasmal Flames' },
+        { name: 'Shiny Charizard VMAX', type: 'card', page: '/', category: 'card', price: '$449.99', description: 'Shiny Prismatic • Ascended Heroes' },
+        
+        // Decks - Redirect to Deck Library
+        { name: 'Charizard Pidgeot Control', type: 'deck', page: '/deck-library', category: 'deck', author: 'WorldChamp2025', wins: '12', description: 'Top meta deck • 68.5% win rate' },
+        { name: 'Gardevoir ex', type: 'deck', page: '/deck-library', category: 'deck', author: 'MistyMaster', wins: '8', description: 'Standard format • 71.2% win rate' },
+        { name: 'Lugia VSTAR', type: 'deck', page: '/deck-library', category: 'deck', author: 'BrockRocks', wins: '15', description: 'Expanded • Combo archetype' },
+        { name: 'Best deck', type: 'deck-redirect', page: '/deck-library', category: 'page', description: 'View all top decks in Deck Library' },
+        
+        // Tournaments - Redirect to Tournaments section (on homepage)
+        { name: 'Weekly Standard Championship', type: 'tournament', page: '/#tournaments', category: 'tournament', date: 'March 15, 2026', description: '32 players • Standard format' },
+        { name: 'Regional Championships', type: 'tournament', page: '/#tournaments', category: 'tournament', date: 'April 20, 2026', description: '128 players • Qualifier event' },
+        { name: 'Beginner\'s League', type: 'tournament', page: '/#tournaments', category: 'tournament', date: 'March 10, 2026', description: 'Free entry • Learn to play' },
+        { name: 'Upcoming tournaments', type: 'tournament-redirect', page: '/#tournaments', category: 'page', description: 'View all tournaments schedule' },
+        
+        // Trading Hub redirects
+        { name: 'Trading Hub', type: 'page', page: '/trading-hub', category: 'page', description: 'Trade cards with other trainers' },
+        { name: 'Trade cards', type: 'page-redirect', page: '/trading-hub', category: 'page', description: 'Go to Trading Hub' },
+        
+        // Learning Center redirects
+        { name: 'Learning Center', type: 'page', page: '/learning-center', category: 'page', description: 'Tutorials and guides' },
+        { name: 'How to play', type: 'page-redirect', page: '/learning-center', category: 'page', description: 'Learn Pokemon TCG basics' },
+        { name: 'Beginners guide', type: 'page-redirect', page: '/learning-center', category: 'page', description: 'Start your journey here' },
+        
+        // Price searches
+        { name: 'Charizard price', type: 'price', page: '/', category: 'price', description: 'View Charizard cards and prices' },
+        { name: 'Expensive cards', type: 'price', page: '/', category: 'price', description: 'Browse rare and valuable cards' },
+        { name: 'Budget cards', type: 'price', page: '/', category: 'price', description: 'Cards under $50' },
+    ];
+
+    // Search function
+    function performSearch(query) {
+        if (!query || query.length < 2) return [];
+        
+        query = query.toLowerCase();
+        
+        // Special keyword redirects
+        if (query.includes('best deck') || query.includes('top deck') || query.includes('meta deck')) {
+            return [{
+                name: '🏆 Best Decks',
+                type: 'deck-redirect',
+                page: '/deck-library',
+                category: 'page',
+                description: 'Click to view top meta decks in Deck Library',
+                redirect: true
+            }];
+        }
+        
+        if (query.includes('tournament') || query.includes('event') || query.includes('upcoming')) {
+            return [{
+                name: '🏆 Tournaments',
+                type: 'tournament-redirect',
+                page: '/#tournaments',
+                category: 'page',
+                description: 'Click to view all upcoming tournaments',
+                redirect: true
+            }];
+        }
+        
+        if (query.includes('trade') || query.includes('trading') || query.includes('exchange')) {
+            return [{
+                name: '🤝 Trading Hub',
+                type: 'page-redirect',
+                page: '/trading-hub',
+                category: 'page',
+                description: 'Go to Trading Hub to trade cards',
+                redirect: true
+            }];
+        }
+        
+        if (query.includes('learn') || query.includes('how to') || query.includes('guide') || query.includes('tutorial')) {
+            return [{
+                name: '📚 Learning Center',
+                type: 'page-redirect',
+                page: '/learning-center',
+                category: 'page',
+                description: 'Tutorials, guides, and resources',
+                redirect: true
+            }];
+        }
+        
+        if (query.includes('price') || query.includes('cost') || query.includes('worth') || query.includes('expensive') || query.includes('cheap')) {
+            return searchDatabase.filter(item => 
+                item.category === 'price' || 
+                (item.name.toLowerCase().includes('price') && item.category === 'price')
+            );
+        }
+
+        // Regular search
+        return searchDatabase.filter(item => 
+            item.name.toLowerCase().includes(query) ||
+            (item.description && item.description.toLowerCase().includes(query))
+        );
+    }
+
+    // Display search results
+    function displaySearchResults(results) {
+        if (!results || results.length === 0) {
+            searchResultsList.innerHTML = `
+                <div class="result-item">
+                    <div class="card-name">🔍 No results found</div>
+                    <div class="card-details">Try searching for cards, decks, tournaments, or guides</div>
+                </div>
+            `;
+        } else {
+            searchResultsList.innerHTML = results.map(result => {
+                let categoryBadge = '';
+                if (result.category === 'card') {
+                    categoryBadge = '<span class="search-category category-card">CARD</span>';
+                } else if (result.category === 'tournament') {
+                    categoryBadge = '<span class="search-category category-tournament">EVENT</span>';
+                } else if (result.category === 'deck') {
+                    categoryBadge = '<span class="search-category category-deck">DECK</span>';
+                } else if (result.category === 'price') {
+                    categoryBadge = '<span class="search-category category-price">PRICE</span>';
+                } else if (result.category === 'page') {
+                    categoryBadge = '<span class="search-category category-page">PAGE</span>';
+                }
+
+                return `
+                    <div class="result-item" onclick="navigateTo('${result.page}', '${result.name}')">
+                        <div class="card-name">
+                            ${categoryBadge}
+                            ${result.name}
+                            ${result.price ? `<span class="badge-ai">${result.price}</span>` : ''}
+                        </div>
+                        <div class="card-details">
+                            ${result.description || ''}
+                            ${result.author ? `• by ${result.author}` : ''}
+                            ${result.wins ? `• ${result.wins} wins` : ''}
+                            ${result.date ? `• ${result.date}` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        searchResults.style.display = 'block';
+    }
+
+    // Navigation function
+    function navigateTo(page, searchTerm) {
+        searchResults.style.display = 'none';
+        
+        // Special handling for searches
+        if (searchTerm.toLowerCase().includes('best deck') || searchTerm.toLowerCase().includes('top deck')) {
+            window.location.href = '/deck-library';
+            return;
+        }
+        
+        if (searchTerm.toLowerCase().includes('tournament') || searchTerm.toLowerCase().includes('upcoming')) {
+            window.location.href = '/#tournaments';
+            return;
+        }
+        
+        if (searchTerm.toLowerCase().includes('trade')) {
+            window.location.href = '/trading-hub';
+            return;
+        }
+        
+        if (searchTerm.toLowerCase().includes('learn') || searchTerm.toLowerCase().includes('how to') || searchTerm.toLowerCase().includes('guide')) {
+            window.location.href = '/learning-center';
+            return;
+        }
+        
+        // Regular navigation
+        if (page) {
+            window.location.href = page;
+        } else {
+            alert(`Searching for: "${searchTerm}"\nIn a full implementation, this would show detailed results.`);
+        }
+    }
+
+    // Handle search input
+    let searchTimeout;
+    searchInput.addEventListener('input', function(e) {
+        clearTimeout(searchTimeout);
+        const query = e.target.value;
+        
+        if (query.length < 2) {
+            searchResults.style.display = 'none';
+            return;
+        }
+
+        // Show thinking animation
+        searchResultsList.innerHTML = `
+            <div class="ai-thinking">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span>Searching...</span>
+            </div>
+        `;
+        searchResults.style.display = 'block';
+
+        // Simulate search delay
+        searchTimeout = setTimeout(() => {
+            const results = performSearch(query);
+            displaySearchResults(results);
+        }, 300);
+    });
+
+    // Search button click
+    searchBtn.addEventListener('click', function() {
+        const query = searchInput.value;
+        if (query) {
+            const results = performSearch(query);
+            if (results.length > 0) {
+                // If there's a clear redirect result, use it
+                if (results[0].redirect) {
+                    navigateTo(results[0].page, query);
+                } else {
+                    navigateTo(null, query);
+                }
+            } else {
+                navigateTo(null, query);
+            }
+        } else {
+            // Show popular searches when button clicked with empty input
+            displaySearchResults([
+                { name: '🔥 Popular: Best decks', description: 'View top meta decks', page: '/deck-library', category: 'page' },
+                { name: '🏆 Upcoming tournaments', description: 'March - April 2026', page: '/#tournaments', category: 'page' },
+                { name: '💰 Charizard prices', description: 'View Charizard card values', category: 'price' },
+                { name: '📚 How to play', description: 'Beginner tutorials', page: '/learning-center', category: 'page' },
+            ]);
+        }
+    });
+
+    // Close search results when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!searchResults.contains(e.target) && e.target !== searchInput && e.target !== searchBtn) {
+            searchResults.style.display = 'none';
+        }
+    });
+
+    // Keyboard shortcuts
+    searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            searchResults.style.display = 'none';
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const query = searchInput.value;
+            if (query) {
+                const results = performSearch(query);
+                if (results.length > 0 && results[0].redirect) {
+                    navigateTo(results[0].page, query);
+                } else {
+                    navigateTo(null, query);
+                }
+            }
+        }
+    });
+
+    // Placeholder cycling
+    let placeholderIndex = 0;
+    setInterval(() => {
+        const placeholders = [
+            'Search cards, decks, tournaments...',
+            'Try: "Best decks"',
+            'Try: "Upcoming tournaments"',
+            'Try: "How to play"',
+            'Try: "Charizard price"'
+        ];
+        searchInput.placeholder = placeholders[placeholderIndex];
+        placeholderIndex = (placeholderIndex + 1) % placeholders.length;
+    }, 3000);
+
+    // ============================================
+    // CART AND TOURNAMENT FUNCTIONS
+    // ============================================
+    function addToCart(cardName) {
+        if (!isLoggedIn) {
+            alert('Please log in to add items to your cart!');
+            return;
+        }
+        cart.push(cardName);
+        alert(`${cardName} added to cart! Cart total: ${cart.length} items`);
+        localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function registerTournament(tournamentName) {
+        if (!isLoggedIn) {
+            alert('Please log in to register for tournaments!');
+            return;
+        }
+        alert(`Successfully registered for ${tournamentName}! Check your email for confirmation.`);
+        userData.tournaments++;
+        updateDashboard();
+        saveSession();
+    }
+
+    function selectMembership(tier) {
+        if (!isLoggedIn) {
+            alert('Please log in to manage your membership!');
+            return;
+        }
+        if (tier === 'Bronze') {
+            alert('You are already a Bronze member!');
+            return;
+        }
+        if (confirm(`Upgrade to ${tier} membership?`)) {
+            userData.membership = tier;
+            alert(`Welcome to ${tier} tier! Your benefits are now active.`);
+            
+            const badgeElement = document.getElementById('userMembershipBadge');
+            badgeElement.className = `membership-badge badge-${tier.toLowerCase()}`;
+            badgeElement.textContent = `${tier} Member`;
+            
+            updateDashboard();
+            saveSession();
+        }
+    }
+
+    function filterCards(rarity) {
+        const cards = document.querySelectorAll('[data-rarity]');
+        cards.forEach(card => {
+            if (rarity === 'all' || card.dataset.rarity === rarity) {
+                card.style.display = 'block';
+                card.style.animation = 'cardAppear 0.5s ease';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    function scrollToSection(sectionId) {
+        document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateDashboard() {
+        document.getElementById('userName').textContent = userData.name;
+        document.getElementById('userCards').textContent = userData.cards;
+        document.getElementById('userTournaments').textContent = userData.tournaments;
+        document.getElementById('userWins').textContent = userData.wins;
+        document.getElementById('userPoints').textContent = userData.points;
+    }
+
+    // Login/Logout handler
+    document.getElementById('loginBtn').addEventListener('click', function() {
+        if (!isLoggedIn) {
+            isLoggedIn = true;
+            document.getElementById('userStatus').textContent = `${userData.name} (${userData.membership})`;
+            document.getElementById('userDashboard').style.display = 'block';
+            
+            const badgeElement = document.getElementById('userMembershipBadge');
+            badgeElement.className = `membership-badge badge-${userData.membership.toLowerCase()}`;
+            badgeElement.textContent = `${userData.membership} Member`;
+            
+            updateDashboard();
+            saveSession();
+            alert('Logged in successfully!');
+        } else {
+            if (confirm('Log out?')) {
+                isLoggedIn = false;
+                document.getElementById('userStatus').textContent = 'Login / Sign Up';
+                document.getElementById('userDashboard').style.display = 'none';
+                cart = [];
+                localStorage.removeItem('pokemonUser');
+                localStorage.removeItem('cart');
+            }
+        }
+    });
+
+    // Load saved cart
+    const savedCart = localStorage.getItem('cart');
+    if (savedCart) {
+        try {
+            cart = JSON.parse(savedCart);
+        } catch (e) {
+            console.error('Failed to load cart', e);
+        }
+    }
+
+    // Load session on page load
+    loadSession();
+
+    // Add hover animation for cards
+    document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-10px) rotate(1deg)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) rotate(0)';
+        });
+    });
+
+    // Auto-login for demo if not logged in
+    if (!isLoggedIn) {
+        setTimeout(() => {
+            document.getElementById('loginBtn').click();
+        }, 500);
+    }
+</script>
+</body>
+</html>

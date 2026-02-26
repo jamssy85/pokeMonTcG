@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéCard Hub - Learning Center</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --pokemon-red: #EE1515;
+            --pokemon-blue: #3B4CCA;
+            --pokemon-yellow: #FFDE00;
+            --pokemon-dark: #2a2a2a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, var(--pokemon-red) 0%, var(--pokemon-blue) 100%) !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--pokemon-yellow) !important;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+            margin: 0 5px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--pokemon-yellow);
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 80%;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--pokemon-blue);
+        }
+
+        .learning-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid transparent;
+            height: 100%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .learning-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border-color: var(--pokemon-yellow);
+        }
+
+        .lesson-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--pokemon-blue);
+        }
+
+        .lesson-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .tag-beginner { background: #10B981; color: white; }
+        .tag-intermediate { background: #F59E0B; color: white; }
+        .tag-advanced { background: #EF4444; color: white; }
+
+        .btn-pokemon {
+            background: linear-gradient(135deg, var(--pokemon-red), var(--pokemon-blue));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-pokemon:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        .btn-outline-primary {
+            border: 2px solid var(--pokemon-blue);
+            color: var(--pokemon-blue);
+            font-weight: bold;
+            background: white;
+            cursor: pointer;
+        }
+
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, var(--pokemon-red), var(--pokemon-blue));
+            border-color: transparent;
+            color: white;
+        }
+
+        .btn-success {
+            background: #10B981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: default;
+        }
+
+        .quiz-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .quiz-option {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .quiz-option:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .quiz-option.selected {
+            background: var(--pokemon-blue);
+            color: white;
+            border-color: var(--pokemon-yellow);
+        }
+
+        .quiz-option.correct {
+            background: #10B981;
+            color: white;
+        }
+
+        .quiz-option.incorrect {
+            background: #EF4444;
+            color: white;
+        }
+
+        .result-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .result-correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result-incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .video-thumbnail {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .video-thumbnail img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .video-thumbnail:hover img {
+            transform: scale(1.05);
+        }
+
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            background: rgba(0,0,0,0.3);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .video-thumbnail:hover .play-button {
+            background: var(--pokemon-red);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .video-player-modal .modal-content {
+            background: transparent;
+            border: none;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .progress-tracker {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .membership-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .badge-bronze {
+            background: linear-gradient(135deg, #CD7F32, #B87333);
+            color: white;
+        }
+
+        .badge-silver {
+            background: linear-gradient(135deg, #C0C0C0, #A8A8A8);
+            color: #2a2a2a;
+        }
+
+        .badge-gold {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #2a2a2a;
+        }
+
+        .badge-platinum {
+            background: linear-gradient(135deg, #E5E4E2, #BCC6CC);
+            color: #2a2a2a;
+        }
+
+        .resource-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            border: 1px solid #dee2e6;
+        }
+
+        .resource-card:hover {
+            transform: translateX(5px);
+            border-color: var(--pokemon-yellow);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .resource-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, var(--pokemon-blue), var(--pokemon-red));
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .download-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        footer {
+            background: var(--pokemon-dark);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--pokemon-yellow);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">⚡ PokéCard Hub 2026</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/trading-hub">Trading</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/deck-library">Decks</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/learning-center">Learn</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" id="loginBtn">
+                        <span id="userStatus">Login</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-4">🎓 Learning Center</h1>
+                    <p class="lead">Master the Pokemon TCG with our comprehensive guides, video tutorials, and interactive quizzes!</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <span class="membership-badge badge-bronze" id="userMembershipBadge">Bronze Member</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div class="progress-tracker">
+            <h5 class="mb-3">Your Learning Progress</h5>
+            <div class="progress mb-3" style="height: 25px;">
+                <div class="progress-bar bg-success" id="progressBar" role="progressbar" style="width: 0%;">0%</div>
+            </div>
+        </div>
+
+        <!-- Video Tutorials Section -->
+        <h3 class="text-white mb-3">📺 Video Tutorials</h3>
+        <div class="row mb-5">
+            <div class="col-md-4 mb-4">
+                <div class="learning-card">
+                    <div class="video-thumbnail mb-3" onclick="playVideo('basics')">
+                        <img src="https://img.youtube.com/vi/d1W4TjCWyH0/maxresdefault.jpg" alt="Pokemon TCG Basics" onerror="this.src='https://via.placeholder.com/300x180/3B4CCA/FFFFFF?text=TCG+Basics'">
+                        <div class="play-button">▶</div>
+                    </div>
+                    <h5>How to Play Pokemon TCG</h5>
+                    <p class="text-muted">Learn the basic rules and mechanics</p>
+                    <div class="mb-3">
+                        <span class="lesson-tag tag-beginner">Beginner</span>
+                        <span class="lesson-tag bg-light">10:24</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary w-100" onclick="markWatched('basics')" id="watchBtn-basics">✓ Mark as Watched</button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="learning-card">
+                    <div class="video-thumbnail mb-3" onclick="playVideo('deckbuilding')">
+                        <img src="https://img.youtube.com/vi/ZjJluY0zQGA/maxresdefault.jpg" alt="Deck Building" onerror="this.src='https://via.placeholder.com/300x180/EE1515/FFFFFF?text=Deck+Building'">
+                        <div class="play-button">▶</div>
+                    </div>
+                    <h5>Deck Building 101</h5>
+                    <p class="text-muted">Essential tips for competitive decks</p>
+                    <div class="mb-3">
+                        <span class="lesson-tag tag-intermediate">Intermediate</span>
+                        <span class="lesson-tag bg-light">15:30</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary w-100" onclick="markWatched('deckbuilding')" id="watchBtn-deckbuilding">✓ Mark as Watched</button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="learning-card">
+                    <div class="video-thumbnail mb-3" onclick="playVideo('strategy')">
+                        <img src="https://img.youtube.com/vi/Jc1xGx7jQxE/maxresdefault.jpg" alt="Advanced Strategy" onerror="this.src='https://via.placeholder.com/300x180/FFDE00/000000?text=Advanced+Strategy'">
+                        <div class="play-button">▶</div>
+                    </div>
+                    <h5>Advanced Tournament Strategy</h5>
+                    <p class="text-muted">Learn from champion players</p>
+                    <div class="mb-3">
+                        <span class="lesson-tag tag-advanced">Advanced</span>
+                        <span class="lesson-tag bg-light">22:15</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary w-100" onclick="markWatched('strategy')" id="watchBtn-strategy">✓ Mark as Watched</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="quiz-section">
+            <h3 class="mb-4">📝 Test Your Knowledge</h3>
+            <div class="row">
+                <div class="col-lg-8 mb-4 mb-lg-0">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title" id="quizQuestion">Question 1 of 10</h5>
+                            <p class="card-text" id="questionText">How many cards do you draw in your opening hand?</p>
+                            
+                            <div id="quizOptions">
+                                <!-- Options will be populated by JavaScript -->
+                            </div>
+                            
+                            <div id="resultMessage" class="result-message" style="display: none;"></div>
+                            
+                            <div class="d-flex justify-content-between mt-3">
+                                <button class="btn btn-outline-primary" onclick="previousQuestion()" id="prevBtn">◀ Previous</button>
+                                <button class="btn btn-pokemon" onclick="submitAnswer()" id="submitBtn">Submit Answer</button>
+                                <button class="btn btn-outline-primary" onclick="nextQuestion()" id="nextBtn">Next ▶</button>
+                            </div>
+                            
+                            <div class="text-center mt-3">
+                                <span id="questionCounter">1/10</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h5>Your Quiz Stats</h5>
+                            <h2 class="display-4" id="averageScore">0%</h2>
+                            <p>Average Score</p>
+                            <hr>
+                            <p>Quizzes Completed: <span id="quizzesCompleted">0</span></p>
+                            <p>Perfect Scores: <span id="perfectScores">0</span></p>
+                            <button class="btn btn-outline-primary w-100" onclick="resetQuiz()">Reset Quiz</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Study Resources Section -->
+        <h3 class="text-white mb-3 mt-5">📚 Study Resources</h3>
+        
+        <div class="row mb-5">
+            <div class="col-md-4 mb-4">
+                <div class="resource-card d-flex align-items-center">
+                    <i class="bi bi-file-pdf text-danger resource-icon"></i>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Official Rulebook</h6>
+                        <small class="text-muted">PDF • 2.4 MB</small>
+                    </div>
+                    <button class="download-btn" onclick="downloadResource('rulebook')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="resource-card d-flex align-items-center">
+                    <i class="bi bi-card-checklist text-primary resource-icon"></i>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Card Reference Guide</h6>
+                        <small class="text-muted">PDF • 1.8 MB</small>
+                    </div>
+                    <button class="download-btn" onclick="downloadResource('reference')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="resource-card d-flex align-items-center">
+                    <i class="bi bi-diagram-3 text-success resource-icon"></i>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Deck Building Template</h6>
+                        <small class="text-muted">Excel • 0.5 MB</small>
+                    </div>
+                    <button class="download-btn" onclick="downloadResource('template')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="resource-card d-flex align-items-center">
+                    <i class="bi bi-calendar-check text-warning resource-icon"></i>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Tournament Prep Guide</h6>
+                        <small class="text-muted">PDF • 1.2 MB</small>
+                    </div>
+                    <button class="download-btn" onclick="downloadResource('tournament')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="resource-card d-flex align-items-center">
+                    <i class="bi bi-graph-up-arrow text-info resource-icon"></i>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Meta Game Analysis</h6>
+                        <small class="text-muted">PDF • 3.1 MB</small>
+                    </div>
+                    <button class="download-btn" onclick="downloadResource('meta')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="resource-card d-flex align-items-center">
+                    <i class="bi bi-journal-bookmark-fill text-secondary resource-icon"></i>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Card Database</h6>
+                        <small class="text-muted">CSV • 4.2 MB</small>
+                    </div>
+                    <button class="download-btn" onclick="downloadResource('database')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Player Modal -->
+    <div class="modal fade video-player-modal" id="videoModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body p-0">
+                    <div class="video-container">
+                        <iframe id="videoIframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div class="modal-footer bg-dark text-white">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5 class="text-warning">PokéCard Hub</h5>
+                    <p>Your ultimate destination for Pokemon TCG trading, tournaments, and community.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/trading-hub">Trading Hub</a></li>
+                        <li><a href="/deck-library">Deck Library</a></li>
+                        <li><a href="/learning-center">Learning Center</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Connect With Us</h5>
+                    <p>Discord | Twitter | Instagram | YouTube</p>
+                    <p class="mt-3">📧 support@pokecardhub.com</p>
+                </div>
+            </div>
+            <hr class="bg-white" />
+            <p class="text-center mb-0">&copy; 2026 PokéCard Hub. Pokémon and all related marks are trademarks of Nintendo/Creatures Inc./GAME FREAK inc.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ============================================
+        // USER SESSION MANAGEMENT
+        // ============================================
+        let isLoggedIn = true; // Auto-login for demo
+        let userData = {
+            name: 'Ash',
+            membership: 'Gold',
+            watchedVideos: []
+        };
+
+        // ============================================
+        // VIDEO FUNCTIONS - FULLY WORKING
+        // ============================================
+        window.playVideo = function(videoId) {
+            console.log('playVideo called with:', videoId); // Debug log
+            
+            if (!isLoggedIn) {
+                alert('Please log in to watch video tutorials!');
+                return;
+            }
+            
+            // Video IDs from YouTube
+            const videoUrls = {
+                'basics': 'd1W4TjCWyH0',
+                'deckbuilding': 'ZjJluY0zQGA',
+                'strategy': 'Jc1xGx7jQxE'
+            };
+            
+            const videoTitles = {
+                'basics': 'How to Play Pokemon TCG',
+                'deckbuilding': 'Deck Building 101',
+                'strategy': 'Advanced Tournament Strategy'
+            };
+            
+            const videoId_url = videoUrls[videoId];
+            
+            if (videoId_url) {
+                // Get the modal element
+                const videoModalEl = document.getElementById('videoModal');
+                const videoModal = new bootstrap.Modal(videoModalEl);
+                const iframe = document.getElementById('videoIframe');
+                
+                // Set the YouTube embed URL with autoplay
+                iframe.src = `https://www.youtube.com/embed/${videoId_url}?autoplay=1&rel=0`;
+                
+                // Show the modal
+                videoModal.show();
+                
+                console.log(`Playing video: ${videoTitles[videoId]}`);
+            } else {
+                alert('Video not found');
+            }
+        };
+
+        window.markWatched = function(videoId) {
+            console.log('markWatched called with:', videoId); // Debug log
+            
+            if (!isLoggedIn) {
+                alert('Please log in to track your progress!');
+                return;
+            }
+            
+            const videoTitles = {
+                'basics': 'How to Play Pokemon TCG',
+                'deckbuilding': 'Deck Building 101',
+                'strategy': 'Advanced Tournament Strategy'
+            };
+            
+            if (!userData.watchedVideos.includes(videoId)) {
+                userData.watchedVideos.push(videoId);
+                
+                // Update button appearance
+                const btn = document.getElementById(`watchBtn-${videoId}`);
+                if (btn) {
+                    btn.textContent = '✓ Watched';
+                    btn.classList.remove('btn-outline-primary');
+                    btn.classList.add('btn-success');
+                    btn.disabled = true;
+                }
+                
+                alert(`✓ Marked "${videoTitles[videoId]}" as watched!`);
+                
+                // Update progress
+                updateProgress();
+            } else {
+                alert('You already marked this as watched!');
+            }
+        };
+
+        // ============================================
+        // QUIZ FUNCTIONS - FULLY WORKING
+        // ============================================
+        const quizData = [
+            { question: "How many cards do you draw in your opening hand?", options: ["5 cards", "7 cards", "8 cards", "6 cards"], correct: 1 },
+            { question: "How many prize cards do you set out in a standard game?", options: ["4 prizes", "5 prizes", "6 prizes", "7 prizes"], correct: 2 },
+            { question: "What is the maximum number of Pokémon you can have on your bench?", options: ["3", "4", "5", "6"], correct: 2 },
+            { question: "Which of these is NOT a basic Energy type?", options: ["Fire", "Water", "Fairy", "Lightning"], correct: 2 },
+            { question: "How many cards can you have in a deck?", options: ["50", "60", "70", "80"], correct: 1 },
+            { question: "What happens if you can't draw a card at the start of your turn?", options: ["You lose", "You shuffle your discard", "You draw from prizes", "Nothing"], correct: 0 },
+            { question: "Which card allows you to search your deck for any Pokémon?", options: ["Pokémon Breeder", "Professor's Research", "Poké Ball", "Rare Candy"], correct: 2 },
+            { question: "How many copies of the same card can you have in a deck?", options: ["2", "3", "4", "Unlimited"], correct: 2 },
+            { question: "What is a Pokémon ex worth when knocked out?", options: ["1 prize", "2 prizes", "3 prizes", "4 prizes"], correct: 1 },
+            { question: "Which of these is a stadium card?", options: ["Boss's Orders", "Path to the Peak", "Ultra Ball", "Switch"], correct: 1 }
+        ];
+
+        let currentQuestion = 0;
+        let selectedAnswer = -1;
+        let userAnswers = new Array(quizData.length).fill(-1);
+
+        // Initialize quiz on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing quiz...');
+            loadQuestion();
+            updateUserInterface();
+        });
+
+        window.loadQuestion = function() {
+            console.log('Loading question:', currentQuestion);
+            const question = quizData[currentQuestion];
+            document.getElementById('quizQuestion').textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            // Generate options HTML
+            let optionsHtml = '';
+            for (let i = 0; i < 4; i++) {
+                const letter = String.fromCharCode(65 + i);
+                const isSelected = (userAnswers[currentQuestion] === i) ? ' selected' : '';
+                optionsHtml += `<div class="quiz-option${isSelected}" onclick="selectAnswer(${i})" id="opt${i}">${letter}) ${question.options[i]}</div>`;
+            }
+            document.getElementById('quizOptions').innerHTML = optionsHtml;
+            
+            // Update selected answer variable
+            if (userAnswers[currentQuestion] !== -1) {
+                selectedAnswer = userAnswers[currentQuestion];
+            } else {
+                selectedAnswer = -1;
+            }
+            
+            // Hide result message
+            document.getElementById('resultMessage').style.display = 'none';
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').disabled = currentQuestion === quizData.length - 1;
+            document.getElementById('submitBtn').disabled = selectedAnswer === -1;
+            
+            // Update counter
+            document.getElementById('questionCounter').textContent = `${currentQuestion + 1}/${quizData.length}`;
+        };
+
+        window.selectAnswer = function(index) {
+            console.log('Answer selected:', index);
+            
+            if (!isLoggedIn) {
+                alert('Please log in to take quizzes!');
+                return;
+            }
+            
+            // Remove selected class from all options
+            for (let i = 0; i < 4; i++) {
+                const opt = document.getElementById(`opt${i}`);
+                if (opt) {
+                    opt.classList.remove('selected');
+                }
+            }
+            
+            // Add selected class to chosen option
+            const selectedOpt = document.getElementById(`opt${index}`);
+            if (selectedOpt) {
+                selectedOpt.classList.add('selected');
+            }
+            
+            selectedAnswer = index;
+            document.getElementById('submitBtn').disabled = false;
+        };
+
+        window.submitAnswer = function() {
+            console.log('Submitting answer...');
+            
+            if (selectedAnswer === -1) {
+                alert('Please select an answer first!');
+                return;
+            }
+            
+            const isCorrect = selectedAnswer === quizData[currentQuestion].correct;
+            userAnswers[currentQuestion] = selectedAnswer;
+            
+            // Style the options
+            for (let i = 0; i < 4; i++) {
+                const opt = document.getElementById(`opt${i}`);
+                if (opt) {
+                    opt.classList.remove('selected', 'correct', 'incorrect');
+                    
+                    if (i === quizData[currentQuestion].correct) {
+                        opt.classList.add('correct');
+                    } else if (i === selectedAnswer && !isCorrect) {
+                        opt.classList.add('incorrect');
+                    }
+                }
+            }
+            
+            // Show result message
+            const resultDiv = document.getElementById('resultMessage');
+            resultDiv.style.display = 'block';
+            
+            if (isCorrect) {
+                resultDiv.className = 'result-message result-correct';
+                resultDiv.textContent = '✅ Correct! Well done!';
+            } else {
+                const correctLetter = String.fromCharCode(65 + quizData[currentQuestion].correct);
+                const correctText = quizData[currentQuestion].options[quizData[currentQuestion].correct];
+                resultDiv.className = 'result-message result-incorrect';
+                resultDiv.textContent = `❌ Incorrect. The correct answer is ${correctLetter}) ${correctText}.`;
+            }
+            
+            document.getElementById('submitBtn').disabled = true;
+            updateQuizStats();
+        };
+
+        window.previousQuestion = function() {
+            console.log('Previous question');
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        };
+
+        window.nextQuestion = function() {
+            console.log('Next question');
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            }
+        };
+
+        function updateQuizStats() {
+            const answered = userAnswers.filter(a => a !== -1).length;
+            const correct = userAnswers.filter((a, i) => a === quizData[i].correct).length;
+            const score = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+            
+            document.getElementById('averageScore').textContent = score + '%';
+            document.getElementById('quizzesCompleted').textContent = answered;
+            
+            const perfect = (answered === quizData.length && correct === quizData.length) ? 1 : 0;
+            document.getElementById('perfectScores').textContent = perfect;
+            
+            updateProgress();
+        }
+
+        window.resetQuiz = function() {
+            console.log('Resetting quiz');
+            if (confirm('Reset all quiz answers?')) {
+                userAnswers = new Array(quizData.length).fill(-1);
+                currentQuestion = 0;
+                selectedAnswer = -1;
+                loadQuestion();
+                updateQuizStats();
+            }
+        };
+
+        // ============================================
+        // PROGRESS TRACKING
+        // ============================================
+        function updateProgress() {
+            // Calculate progress based on watched videos and quiz completion
+            const watchedCount = userData.watchedVideos.length;
+            const answeredCount = userAnswers.filter(a => a !== -1).length;
+            
+            // Progress: 50% videos, 50% quiz completion
+            const videoProgress = (watchedCount / 3) * 50;
+            const quizProgress = (answeredCount / quizData.length) * 50;
+            const totalProgress = Math.round(videoProgress + quizProgress);
+            
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = totalProgress + '%';
+            progressBar.textContent = totalProgress + '%';
+        }
+
+        // ============================================
+        // STUDY RESOURCES
+        // ============================================
+        window.downloadResource = function(resource) {
+            console.log('Downloading resource:', resource);
+            
+            if (!isLoggedIn) {
+                alert('Please log in to download resources!');
+                return;
+            }
+            
+            const resources = {
+                'rulebook': 'Official Pokemon TCG Rulebook',
+                'reference': 'Card Reference Guide',
+                'template': 'Deck Building Template',
+                'tournament': 'Tournament Prep Guide',
+                'meta': 'Meta Game Analysis',
+                'database': 'Card Database'
+            };
+            
+            alert(`📥 Downloading: ${resources[resource]}\n\nIn a full implementation, this would download the actual file.`);
+        };
+
+        // ============================================
+        // USER INTERFACE UPDATES
+        // ============================================
+        function updateUserInterface() {
+            // Update user status
+            document.getElementById('userStatus').textContent = `${userData.name} (${userData.membership})`;
+            
+            // Update membership badge
+            const badgeElement = document.getElementById('userMembershipBadge');
+            badgeElement.textContent = `${userData.membership} Member`;
+            badgeElement.className = `membership-badge badge-${userData.membership.toLowerCase()}`;
+        }
+
+        // ============================================
+        // LOGIN/LOGOUT HANDLER
+        // ============================================
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            if (isLoggedIn) {
+                if (confirm('Log out?')) {
+                    isLoggedIn = false;
+                    document.getElementById('userStatus').textContent = 'Login / Sign Up';
+                    document.getElementById('userMembershipBadge').textContent = 'Bronze Member';
+                    document.getElementById('userMembershipBadge').className = 'membership-badge badge-bronze';
+                    alert('Logged out successfully!');
+                }
+            } else {
+                isLoggedIn = true;
+                updateUserInterface();
+                alert('Logged in successfully!');
+            }
+        });
+
+        // ============================================
+        // VIDEO MODAL CLEANUP
+        // ============================================
+        document.getElementById('videoModal').addEventListener('hidden.bs.modal', function () {
+            document.getElementById('videoIframe').src = '';
+        });
+
+        // Initialize on page load
+        updateUserInterface();
+    </script>
+</body>
+</html>

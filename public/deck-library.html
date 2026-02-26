@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéCard Hub - Deck Library 2024-2026</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --pokemon-red: #EE1515;
+            --pokemon-blue: #3B4CCA;
+            --pokemon-yellow: #FFDE00;
+            --pokemon-dark: #2a2a2a;
+            --tera-gradient: linear-gradient(135deg, #FF6B6B, #4ECDC4, #45B7D1, #96CEB4);
+            --mega-purple: #8B5CF6;
+            --scarlet: #E63946;
+            --violet: #7209B7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, var(--pokemon-red) 0%, var(--pokemon-blue) 100%) !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--pokemon-yellow) !important;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+            margin: 0 5px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--pokemon-yellow);
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 80%;
+        }
+
+        .page-header {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--pokemon-blue);
+        }
+
+        /* Era Badges */
+        .era-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .era-2024 {
+            background: linear-gradient(135deg, var(--scarlet), var(--violet));
+            color: white;
+        }
+
+        .era-2025 {
+            background: linear-gradient(135deg, #FF8C42, #FF3B3F);
+            color: white;
+        }
+
+        .era-2026 {
+            background: linear-gradient(135deg, var(--mega-purple), #C77DFF);
+            color: white;
+        }
+
+        /* Set Cards */
+        .set-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            height: 100%;
+        }
+
+        .set-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .set-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .set-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            padding: 15px;
+        }
+
+        .set-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .badge-tera {
+            background: var(--tera-gradient);
+            color: white;
+            animation: teraShimmer 3s infinite;
+        }
+
+        @keyframes teraShimmer {
+            0% { opacity: 0.9; }
+            50% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 0.9; }
+        }
+
+        .badge-mega {
+            background: var(--mega-purple);
+            color: white;
+        }
+
+        .set-info {
+            padding: 15px;
+        }
+
+        .set-date {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        /* Booster Pack Display */
+        .booster-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .booster-pack {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .booster-pack:hover {
+            transform: scale(1.05) rotate(2deg);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .booster-image {
+            width: 100%;
+            height: 160px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        /* Deck Cards */
+        .deck-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            border-left: 5px solid transparent;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            height: 100%;
+        }
+
+        .deck-card.tera-deck {
+            border-left-color: var(--scarlet);
+            background: linear-gradient(135deg, #fff, #fff0f0);
+        }
+
+        .deck-card.mega-deck {
+            border-left-color: var(--mega-purple);
+            background: linear-gradient(135deg, #fff, #f3e8ff);
+        }
+
+        .deck-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .deck-format {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .format-standard { background: #3B82F6; color: white; }
+        .format-expanded { background: #8B5CF6; color: white; }
+        .format-tera { background: linear-gradient(135deg, #E63946, #7209B7); color: white; }
+        .format-mega { background: var(--mega-purple); color: white; }
+
+        /* Rarity Chart */
+        .rarity-chart {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .rarity-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .rarity-star {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .star-1 { background: #CD7F32; color: white; }
+        .star-2-black { background: #2C3E50; color: white; }
+        .star-2-white { background: #ECF0F1; color: #2C3E50; border: 1px solid #BDC3C7; }
+        .star-1-gold { background: #FFD700; color: #2C3E50; }
+        .star-2-gold { background: linear-gradient(135deg, #FFD700, #FFA500); color: #2C3E50; }
+
+        .btn-pokemon {
+            background: linear-gradient(135deg, var(--pokemon-red), var(--pokemon-blue));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-pokemon:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        .btn-sm-pokemon {
+            background: linear-gradient(135deg, var(--pokemon-red), var(--pokemon-blue));
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .btn-sm-pokemon:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        .badge-card {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .badge-fire { background: #E63946; color: white; }
+        .badge-water { background: #3B82F6; color: white; }
+        .badge-psychic { background: #8B5CF6; color: white; }
+        .badge-dark { background: #2C3E50; color: white; }
+        .badge-dragon { background: #6B4F9C; color: white; }
+
+        footer {
+            background: var(--pokemon-dark);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--pokemon-yellow);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">⚡ PokéCard Hub 2026</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/trading-hub">Trading</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/deck-library">Decks</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/learning-center">Learn</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="loginBtn">
+                            <span id="userStatus">Login</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="display-4">📚 Deck Library 2024-2026</h1>
+            <p class="lead">Complete collection of competitive decks from Scarlet & Violet era to Mega Evolution series</p>
+            <div class="mt-3">
+                <span class="era-badge era-2024">2024 Scarlet & Violet</span>
+                <span class="era-badge era-2025">2025 Transition Year</span>
+                <span class="era-badge era-2026">2026 Mega Evolution</span>
+            </div>
+        </div>
+
+        <!-- Rarity Guide -->
+        <div class="rarity-chart">
+            <h4 class="mb-3">⭐ Rarity Types (2024-2026)</h4>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="rarity-item">
+                        <div class="rarity-star star-1">1★</div>
+                        <div>Rare (Base rarity)</div>
+                    </div>
+                    <div class="rarity-item">
+                        <div class="rarity-star star-2-black">2★</div>
+                        <div>Double Rare (ex cards)</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="rarity-item">
+                        <div class="rarity-star star-2-white">2☆</div>
+                        <div>Ultra Rare (Full Art)</div>
+                    </div>
+                    <div class="rarity-item">
+                        <div class="rarity-star star-1-gold">1⭐</div>
+                        <div>Illustration Rare</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="rarity-item">
+                        <div class="rarity-star star-2-gold">2⭐</div>
+                        <div>Special Illustration Rare</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2024: Scarlet & Violet Era -->
+        <h2 class="text-white mb-3 mt-5">🔥 2024: Scarlet & Violet Era (Year of Terastallization)</h2>
+        <p class="text-white-50 mb-4">Featuring Pokémon ex and Tera Pokémon ex with multiple energy types</p>
+
+        <!-- 2024 Booster Packs -->
+        <div class="booster-grid">
+            <!-- Paldean Fates -->
+            <div class="booster-pack" onclick="viewSet('Paldean Fates')">
+                <div class="booster-image" style="background-image: url('https://rarecards.nl/cdn/shop/articles/401683823_387543783800288_5798342761389845467_n_9afad5df-dd7b-42f4-af0c-c42690f76003.webp?v=1758530881'); background-size: cover; background-position: center;"></div>
+                <h6>Paldean Fates</h6>
+                <small class="text-muted">Jan 2024</small>
+            </div>
+
+            <!-- Temporal Forces -->
+            <div class="booster-pack" onclick="viewSet('Temporal Forces')">
+                <div class="booster-image" style="background-image: url('https://rarecards.nl/cdn/shop/articles/Scarlet_and_violet_temporal_forces_6233b283-4edd-46b8-9490-839449cc35e6.jpg?v=1758533585'); background-size: cover; background-position: center;"></div>
+                <h6>Temporal Forces</h6>
+                <small class="text-muted">Mar 2024</small>
+            </div>
+
+            <!-- Twilight Masquerade -->
+            <div class="booster-pack" onclick="viewSet('Twilight Masquerade')">
+                <div class="booster-image" style="background-image: url('https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/z2axjl/thumb-56.jpg?enable-io=true&width=96 96w, https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/z2axjl/thumb-56.jpg?enable-io=true&width=147 147w, https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/z2axjl/thumb-56.jpg?enable-io=true&width=226 226w, https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/z2axjl/thumb-56.jpg?enable-io=true&width=347 347w, https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/z2axjl/thumb-56.jpg?enable-io=true&width=532 532w, https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/z2axjl/thumb-56.jpg?enable-io=true&width=816 816w, https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/z2axjl/thumb-56.jpg?enable-io=true&width=1252 1252w, https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/z2axjl/thumb-56.jpg?enable-io=true&width=1920 1920w'); background-size: cover; background-position: center;"></div>
+                <h6>Twilight Masquerade</h6>
+                <small class="text-muted">May 2024</small>
+            </div>
+
+            <!-- Shrouded Fable -->
+            <div class="booster-pack" onclick="viewSet('Shrouded Fable')">
+                <div class="booster-image" style="background-image: url('https://www.epictradingcollectibles.com/cdn/shop/articles/Shrouded_Fabled_Logo_2.jpg?v=1722465457&width=1100'); background-size: cover; background-position: center;"></div>
+                <h6>Shrouded Fable</h6>
+                <small class="text-muted">Aug 2024</small>
+            </div>
+
+            <!-- Stellar Crown -->
+            <div class="booster-pack" onclick="viewSet('Stellar Crown')">
+                <div class="booster-image" style="background-image: url('https://www.epictradingcollectibles.com/cdn/shop/articles/Stellar_Crown_Logo.webp?v=1722464767&width=1100'); background-size: cover; background-position: center;"></div>
+                <h6>Stellar Crown</h6>
+                <small class="text-muted">Sep 2024</small>
+            </div>
+
+            <!-- Surging Sparks -->
+            <div class="booster-pack" onclick="viewSet('Surging Sparks')">
+                <div class="booster-image" style="background-image: url('https://static0.dualshockersimages.com/wordpress/wp-content/uploads/2024/11/surging-sparks-featured.png?w=1600&h=1200&fit=crop'); background-size: cover; background-position: center;"></div>
+                <h6>Surging Sparks</h6>
+                <small class="text-muted">Nov 2024</small>
+            </div>
+        </div>
+
+        <!-- 2024 Decks -->
+        <div class="row mt-4">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="deck-card tera-deck">
+                    <div class="mb-2">
+                        <span class="deck-format format-tera">TERA</span>
+                        <span class="deck-format format-standard">STANDARD</span>
+                    </div>
+                    <h5 class="mt-2">Charizard ex Tera</h5>
+                    <p class="text-muted small">Stellar Crown • Regulation G</p>
+                    <div class="mb-2">
+                        <span class="badge-card badge-fire">🔥 Fire Tera</span>
+                        <span class="badge-card" style="background: #FFD700;">4-3-4 Line</span>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary me-1 mb-1">4x Charmander</span>
+                        <span class="badge bg-primary me-1 mb-1">3x Charizard ex</span>
+                        <span class="badge bg-warning mb-1">4x Rare Candy</span>
+                    </div>
+                    <button class="btn-sm-pokemon" onclick="viewDeck('Charizard ex Tera')">View Deck List</button>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="deck-card tera-deck">
+                    <div class="mb-2">
+                        <span class="deck-format format-tera">TERA</span>
+                        <span class="deck-format format-standard">STANDARD</span>
+                    </div>
+                    <h5 class="mt-2">Palkia ex Tera</h5>
+                    <p class="text-muted small">Temporal Forces • Regulation G</p>
+                    <div class="mb-2">
+                        <span class="badge-card badge-water">💧 Water Tera</span>
+                        <span class="badge-card" style="background: #8B5CF6; color: white;">Stellar Ability</span>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary me-1 mb-1">3x Palkia ex</span>
+                        <span class="badge bg-primary me-1 mb-1">2x Origin Forme</span>
+                        <span class="badge bg-info mb-1">4x Irida</span>
+                    </div>
+                    <button class="btn-sm-pokemon" onclick="viewDeck('Palkia ex Tera')">View Deck List</button>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="deck-card tera-deck">
+                    <div class="mb-2">
+                        <span class="deck-format format-tera">TERA</span>
+                        <span class="deck-format format-standard">STANDARD</span>
+                    </div>
+                    <h5 class="mt-2">Dragapult ex</h5>
+                    <p class="text-muted small">Twilight Masquerade • Regulation H</p>
+                    <div class="mb-2">
+                        <span class="badge-card badge-psychic">👻 Psychic Tera</span>
+                        <span class="badge-card" style="background: #10B981; color: white;">Multi-energy</span>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary me-1 mb-1">4x Dreepy</span>
+                        <span class="badge bg-primary me-1 mb-1">3x Dragapult ex</span>
+                        <span class="badge bg-warning mb-1">3x Crispin</span>
+                    </div>
+                    <button class="btn-sm-pokemon" onclick="viewDeck('Dragapult ex')">View Deck List</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2025: Transition Year -->
+        <h2 class="text-white mb-3 mt-5">⚡ 2025: Transition Year (Scarlet & Violet → Mega Evolution)</h2>
+        
+        <!-- 2025 Booster Packs -->
+        <div class="booster-grid">
+            <!-- Prismatic Evolutions -->
+            <div class="booster-pack" onclick="viewSet('Prismatic Evolutions')">
+                <div class="booster-image" style="background-image: url('https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/_images/season/sv9/Prismatic-Evolutions-EN.png'); background-size: cover; background-position: center;"></div>
+                <h6>Prismatic Evolutions</h6>
+                <small class="text-muted">Jan 2025</small>
+            </div>
+
+            <!-- Journey Together -->
+            <div class="booster-pack" onclick="viewSet('Journey Together')">
+                <div class="booster-image" style="background-image: url('https://archives.bulbagarden.net/media/upload/7/73/SV10_Booster_Team_Rocket.png'); background-size: cover; background-position: center;"></div>
+                <h6>Journey Together</h6>
+                <small class="text-muted">Mar 2025</small>
+            </div>
+
+            <!-- Destined Rivals -->
+            <div class="booster-pack" onclick="viewSet('Destined Rivals')">
+                <div class="booster-image" style="background-image: url('https://www.hobbylobby.com/on/demandware.static/-/Sites-hl-master-catalog/default/dw_image_large/pokemon-scarlet-violet-destined-rivals-booster-pack-81067129.jpg'); background-size: cover; background-position: center;"></div>
+                <h6>Destined Rivals</h6>
+                <small class="text-muted">May 2025</small>
+            </div>
+
+            <!-- Black Bolt -->
+            <div class="booster-pack" onclick="viewSet('Black Bolt')">
+                <div class="booster-image" style="background-image: url('https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/_images/season/sv12/Black-Bolt-EN.png'); background-size: cover; background-position: center;"></div>
+                <h6>Black Bolt</h6>
+                <small class="text-muted">Jul 2025</small>
+            </div>
+
+            <!-- White Flare -->
+            <div class="booster-pack" onclick="viewSet('White Flare')">
+                <div class="booster-image" style="background-image: url('https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/_images/season/sv12/White-Flare-EN.png'); background-size: cover; background-position: center;"></div>
+                <h6>White Flare</h6>
+                <small class="text-muted">Jul 2025</small>
+            </div>
+
+            <!-- Mega Evolution -->
+            <div class="booster-pack" onclick="viewSet('Mega Evolution')">
+                <div class="booster-image" style="background-image: url('https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/_images/season/sv13/Mega-Evolution-EN.png'); background-size: cover; background-position: center;"></div>
+                <h6>Mega Evolution</h6>
+                <small class="text-muted">Sep 2025</small>
+            </div>
+        </div>
+
+        <!-- 2025 Decks -->
+        <div class="row mt-4">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="deck-card">
+                    <div class="mb-2">
+                        <span class="deck-format format-standard">STANDARD</span>
+                        <span class="deck-format" style="background: #FF1493; color: white;">PRISMATIC</span>
+                    </div>
+                    <h5 class="mt-2">Crystal Guardians</h5>
+                    <p class="text-muted small">Prismatic Evolutions • Regulation H</p>
+                    <div class="mb-2">
+                        <span class="badge-card" style="background: #FFD700;">✨ Special Art Rare</span>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary me-1 mb-1">3x Leafeon ex</span>
+                        <span class="badge bg-primary me-1 mb-1">3x Glaceon ex</span>
+                        <span class="badge bg-warning mb-1">4x Eevee</span>
+                    </div>
+                    <button class="btn-sm-pokemon" onclick="viewDeck('Crystal Guardians')">View Deck List</button>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="deck-card">
+                    <div class="mb-2">
+                        <span class="deck-format format-standard">STANDARD</span>
+                        <span class="deck-format" style="background: #8B4513; color: white;">RIVALS</span>
+                    </div>
+                    <h5 class="mt-2">Team Rocket's Nidoking ex</h5>
+                    <p class="text-muted small">Destined Rivals • Regulation H</p>
+                    <div class="mb-2">
+                        <span class="badge-card badge-dark">🗡️ Dark Type</span>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary me-1 mb-1">3x Nidoking ex</span>
+                        <span class="badge bg-primary me-1 mb-1">2x Nidoqueen</span>
+                        <span class="badge bg-dark mb-1">4x Dark Patch</span>
+                    </div>
+                    <button class="btn-sm-pokemon" onclick="viewDeck('Team Rocket')">View Deck List</button>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="deck-card mega-deck">
+                    <div class="mb-2">
+                        <span class="deck-format format-mega">MEGA</span>
+                        <span class="deck-format format-standard">STANDARD</span>
+                    </div>
+                    <h5 class="mt-2">Mega Charizard X ex</h5>
+                    <p class="text-muted small">Mega Evolution Set • Regulation I</p>
+                    <div class="mb-2">
+                        <span class="badge-card badge-fire">🐉 Dragon/Fire</span>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary me-1 mb-1">4x Charmander</span>
+                        <span class="badge bg-primary me-1 mb-1">3x Mega Charizard X</span>
+                        <span class="badge bg-warning mb-1">4x Mega Turbo</span>
+                    </div>
+                    <button class="btn-sm-pokemon" onclick="viewDeck('Mega Charizard X')">View Deck List</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2026: Mega Evolution Series -->
+        <h2 class="text-white mb-3 mt-5">💜 2026: Mega Evolution Series (30th Anniversary Prep)</h2>
+        
+        <!-- 2026 Booster Packs -->
+        <div class="booster-grid">
+            <!-- Ascended Heroes -->
+            <div class="booster-pack" onclick="viewSet('Ascended Heroes')">
+                <div class="booster-image" style="background-image: url('https://primary.jwwb.nl/public/h/t/i/temp-zjpebgcobmaxydcmrfwb/pokemon-tcg-mega-evolution-ascended-heroes-facebook_en-high.jpg'); background-size: cover; background-position: center;"></div>
+                <h6>Ascended Heroes</h6>
+                <small class="text-muted">Jan 2026</small>
+            </div>
+
+            <!-- Perfect Order -->
+            <div class="booster-pack" onclick="viewSet('Perfect Order')">
+                <div class="booster-image" style="background-image: url('https://www.pokemon.com/static-assets/content-assets/cms2/img/trading-card-game/_tiles/me/me03/announce/me03-announce-169-en.png'); background-size: cover; background-position: center;"></div>
+                <h6>Perfect Order</h6>
+                <small class="text-muted">Mar 2026</small>
+            </div>
+
+            <!-- Phantasmal Flames -->
+            <div class="booster-pack" onclick="viewSet('Phantasmal Flames')">
+                <div class="booster-image" style="background-image: url('https://tcg.pokemon.com/assets/img/share/en-us/phantasmal-flames/share_fb.jpg'); background-size: cover; background-position: center;"></div>
+                <h6>Phantasmal Flames</h6>
+                <small class="text-muted">Nov 2025</small>
+            </div>
+        </div>
+
+        <!-- 2026 Decks -->
+        <div class="row mt-4">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="deck-card mega-deck">
+                    <div class="mb-2">
+                        <span class="deck-format format-mega">MEGA</span>
+                        <span class="deck-format format-standard">STANDARD</span>
+                    </div>
+                    <h5 class="mt-2">Mega Meganium ex</h5>
+                    <p class="text-muted small">Ascended Heroes • Regulation J</p>
+                    <div class="mb-2">
+                        <span class="badge-card" style="background: #10B981; color: white;">🌿 Grass</span>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary me-1 mb-1">4x Chikorita</span>
+                        <span class="badge bg-primary me-1 mb-1">3x Mega Meganium</span>
+                        <span class="badge bg-success mb-1">4x Tropical Heal</span>
+                    </div>
+                    <button class="btn-sm-pokemon" onclick="viewDeck('Mega Meganium')">View Deck List</button>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="deck-card mega-deck">
+                    <div class="mb-2">
+                        <span class="deck-format format-mega">MEGA</span>
+                        <span class="deck-format format-standard">STANDARD</span>
+                    </div>
+                    <h5 class="mt-2">Mega Emboar ex</h5>
+                    <p class="text-muted small">Perfect Order • Regulation J</p>
+                    <div class="mb-2">
+                        <span class="badge-card badge-fire">🔥 Fire</span>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary me-1 mb-1">4x Tepig</span>
+                        <span class="badge bg-primary me-1 mb-1">3x Mega Emboar</span>
+                        <span class="badge bg-warning mb-1">4x Energy Switch</span>
+                    </div>
+                    <button class="btn-sm-pokemon" onclick="viewDeck('Mega Emboar')">View Deck List</button>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="deck-card mega-deck">
+                    <div class="mb-2">
+                        <span class="deck-format format-mega">MEGA</span>
+                        <span class="deck-format format-standard">STANDARD</span>
+                    </div>
+                    <h5 class="mt-2">Mega Feraligatr ex</h5>
+                    <p class="text-muted small">Perfect Order • Regulation J</p>
+                    <div class="mb-2">
+                        <span class="badge-card badge-water">💧 Water</span>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-primary me-1 mb-1">4x Totodile</span>
+                        <span class="badge bg-primary me-1 mb-1">3x Mega Feraligatr</span>
+                        <span class="badge bg-info mb-1">4x Irida</span>
+                    </div>
+                    <button class="btn-sm-pokemon" onclick="viewDeck('Mega Feraligatr')">View Deck List</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rotation Information -->
+        <div class="row mt-5">
+            <div class="col-md-6 mb-4">
+                <div class="set-card">
+                    <div class="set-info">
+                        <h5>🔄 Regulation Rotation 2025</h5>
+                        <p class="mb-2">Cards with "F" regulation mark rotate out (April 2025)</p>
+                        <div class="progress mb-3" style="height: 30px;">
+                            <div class="progress-bar bg-danger" style="width: 33%">F (Rotating)</div>
+                            <div class="progress-bar bg-success" style="width: 67%">G, H</div>
+                        </div>
+                        <p>Legal marks after April 2025: <span class="badge bg-success">G</span> <span class="badge bg-success">H</span></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="set-card">
+                    <div class="set-info">
+                        <h5>🔄 Regulation Rotation 2026</h5>
+                        <p class="mb-2">Cards with "G" regulation mark rotate out (April 2026)</p>
+                        <div class="progress mb-3" style="height: 30px;">
+                            <div class="progress-bar bg-warning" style="width: 25%">G (Rotating)</div>
+                            <div class="progress-bar bg-success" style="width: 75%">H, I, J</div>
+                        </div>
+                        <p>Legal marks after April 2026: <span class="badge bg-success">H</span> <span class="badge bg-success">I</span> <span class="badge bg-success">J</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5 class="text-warning">PokéCard Hub 2026</h5>
+                    <p>Complete deck library featuring 2024 Scarlet & Violet, 2025 Transition, and 2026 Mega Evolution series.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/trading-hub">Trading Hub</a></li>
+                        <li><a href="/deck-library">Deck Library</a></li>
+                        <li><a href="/learning-center">Learning Center</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Current Rotation</h5>
+                    <p>2024: Regulation F, G, H<br>2025: Regulation G, H, I<br>2026: Regulation H, I, J</p>
+                    <p class="mt-3">📧 support@pokecardhub.com</p>
+                </div>
+            </div>
+            <hr class="bg-white" />
+            <p class="text-center mb-0">&copy; 2026 PokéCard Hub. Pokémon and all related marks are trademarks of Nintendo/Creatures Inc./GAME FREAK inc.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // User session management
+        let isLoggedIn = false;
+        let userData = {
+            name: 'Ash',
+            membership: 'Gold'
+        };
+
+        function loadUserSession() {
+            const savedUser = localStorage.getItem('pokemonUser');
+            if (savedUser) {
+                try {
+                    const parsed = JSON.parse(savedUser);
+                    isLoggedIn = parsed.isLoggedIn || false;
+                    if (isLoggedIn) {
+                        userData = parsed.userData || userData;
+                        document.getElementById('userStatus').textContent = `${userData.name} (${userData.membership})`;
+                    }
+                } catch (e) {
+                    console.error('Failed to load session', e);
+                }
+            }
+        }
+
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            if (!isLoggedIn) {
+                isLoggedIn = true;
+                document.getElementById('userStatus').textContent = `${userData.name} (${userData.membership})`;
+                localStorage.setItem('pokemonUser', JSON.stringify({ isLoggedIn, userData }));
+                alert('Logged in successfully! Welcome to Deck Library 2024-2026!');
+            } else {
+                if (confirm('Log out?')) {
+                    isLoggedIn = false;
+                    document.getElementById('userStatus').textContent = 'Login / Sign Up';
+                    localStorage.removeItem('pokemonUser');
+                }
+            }
+        });
+
+        // View functions
+        function viewSet(setName) {
+            alert(`📦 ${setName}\n\nThis would show all cards, decks, and pull rates from this set.\n\n• 100+ cards\n• 12+ Pokémon ex\n• 6+ Tera Pokémon ex\n• Special Illustration Rares`);
+        }
+
+        function viewDeck(deckName) {
+            alert(`📋 ${deckName}\n\nFull deck list:\n\n• 20 Pokémon\n• 30 Trainers\n• 10 Energy\n\nWould you like to copy this deck to your clipboard?`);
+        }
+
+        loadUserSession();
+    </script>
+</body>
+</html>
